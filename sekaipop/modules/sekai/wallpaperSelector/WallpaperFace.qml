@@ -146,6 +146,10 @@ Item {
     // The design: docs/handoffs/wallhaven; docs/WALLHAVEN.md says where it departs.
     property string source: "folder"
     readonly property bool onWallhaven: face.source === "wallhaven"
+    readonly property bool onAlpha: face.source === "alphacoders"
+    // Either site: `online` is its service (they share one interface).
+    readonly property bool onSite: face.source !== "folder"
+    readonly property var online: face.onAlpha ? AlphaCodersService : WallhavenService
     property bool filtersOpen: false
     // The picture open in the viewer, when it is a Wallhaven one.
     readonly property var viewWh: face.viewIndex >= 0 && face.viewIndex < face.matched.length
@@ -165,11 +169,11 @@ Item {
         search.clear()
         face.searchText = ""
         whSearchDelay.stop()
-        if (face.onWallhaven && (WallhavenService.page === 0 || WallhavenService.query !== ""))
-            WallhavenService.search("", face.screenPxW, face.screenPxH)
+        if (face.onSite && (face.online.page === 0 || face.online.query !== ""))
+            face.online.search("", face.screenPxW, face.screenPxH)
         // Back on the folder with something new in it (a Wallhaven download): read it again,
         // so the download is there at once rather than behind the Refresh dot.
-        if (!face.onWallhaven && face.hasNew)
+        if (!face.onSite && face.hasNew)
             face.refresh()
         else
             face.recompute()
@@ -181,17 +185,17 @@ Item {
     // so the gallery is never a blank screen while it loads.
     function wallhavenItems() {
         const out = []
-        if (WallhavenService.items.length === 0 && WallhavenService.loading) {
+        if (face.online.items.length === 0 && face.online.loading) {
             for (let i = 0; i < face.columns * 3; i++)
                 out.push({ fileName: "", filePath: "", fileSize: 0, fileModified: 0,
                            wh: { placeholder: true, id: "", thumb: "", colours: [], resolution: "" } })
             return out
         }
-        for (const it of WallhavenService.items) {
-            const have = WallhavenService.downloaded(it)
+        for (const it of face.online.items) {
+            const have = face.online.downloaded(it)
             out.push({
                 fileName: "#" + it.id,
-                filePath: have ? WallhavenService.folder + "/" + WallhavenService.fileNameOf(it) : "",
+                filePath: have ? face.online.folder + "/" + face.online.fileNameOf(it) : "",
                 fileSize: it.size,
                 fileModified: 0,
                 wh: it
@@ -201,17 +205,17 @@ Item {
     }
 
     Connections {
-        target: WallhavenService
+        target: face.online
         function onItemsChanged() {
-            if (face.onWallhaven)
+            if (face.onSite)
                 face.recompute()
         }
         function onLoadingChanged() {
-            if (face.onWallhaven)
+            if (face.onSite)
                 face.recompute()
         }
         function onHaveChanged() {
-            if (!face.onWallhaven)
+            if (!face.onSite)
                 return
             face.recompute()
             // The picture open in the viewer was just downloaded: it is a file now.
@@ -224,17 +228,17 @@ Item {
     Timer {
         id: whSearchDelay
         interval: 450
-        onTriggered: WallhavenService.search(face.searchText, face.screenPxW, face.screenPxH)
+        onTriggered: face.online.search(face.searchText, face.screenPxW, face.screenPxH)
     }
 
     // A new search is on its way: what is shown is the previous one's, dimmed.
-    property real staleK: face.onWallhaven && WallhavenService.refreshing && WallhavenService.items.length > 0 ? 0.5 : 1
+    property real staleK: face.onSite && face.online.refreshing && face.online.items.length > 0 ? 0.5 : 1
     Behavior on staleK { NumberAnimation { duration: 160 } }
 
     // Near the end of what is loaded: the next page.
     function nearEnd(i) {
-        if (face.onWallhaven && i >= face.matched.length - 6)
-            WallhavenService.more()
+        if (face.onSite && i >= face.matched.length - 6)
+            face.online.more()
     }
 
     // ===== the list =====
@@ -361,7 +365,7 @@ Item {
     }
 
     function recompute() {
-        if (face.onWallhaven) {
+        if (face.onSite) {
             face.matched = face.wallhavenItems()
             return
         }
@@ -371,7 +375,7 @@ Item {
     }
 
     onSearchTextChanged: {
-        if (face.onWallhaven) {
+        if (face.onSite) {
             whSearchDelay.restart()
             return
         }
@@ -463,6 +467,8 @@ Item {
             face.filtersOpen = false
         else if (WallhavenService.fetching !== "")
             WallhavenService.cancelFetch()
+        else if (AlphaCodersService.fetching !== "")
+            AlphaCodersService.cancelFetch()
         else if (face.viewing)
             face.closeViewer()
         else if (face.searchText !== "")
@@ -478,7 +484,7 @@ Item {
         // A Wallhaven picture that isn't downloaded yet: download it, then this again.
         if ((path === undefined || path === "") && face.viewWh && face.viewPath === "") {
             const wh = face.viewWh
-            WallhavenService.fetch(wh, p => face.setDesktop(all, p))
+            face.online.fetch(wh, p => face.setDesktop(all, p))
             return
         }
         const p = (path !== undefined && path !== "") ? path : face.viewPath
@@ -494,7 +500,7 @@ Item {
     function setLock(all, path) {
         if ((path === undefined || path === "") && face.viewWh && face.viewPath === "") {
             const wh = face.viewWh
-            WallhavenService.fetch(wh, p => face.setLock(all, p))
+            face.online.fetch(wh, p => face.setLock(all, p))
             return
         }
         const p = (path !== undefined && path !== "") ? path : face.viewPath
@@ -527,7 +533,7 @@ Item {
         if (it.filePath !== "")
             go(it.filePath)
         else if (it.wh)
-            WallhavenService.fetch(it.wh, p => go(p))
+            face.online.fetch(it.wh, p => go(p))
     }
 
     // Spin the wheel in from the left again (the phone showing a gallery that was
@@ -567,7 +573,7 @@ Item {
         }
         // Ctrl+Tab flips My folder <-> Wallhaven.
         if ((event.modifiers & Qt.ControlModifier) && (k === Qt.Key_Tab || k === Qt.Key_Backtab)) {
-            face.setSource(face.onWallhaven ? "folder" : "wallhaven")
+            face.setSource(face.source === "folder" ? "wallhaven" : (face.onWallhaven ? "alphacoders" : "folder"))
             event.accepted = true
             return
         }
@@ -901,8 +907,8 @@ Item {
 
         // Near the bottom of what is loaded: Wallhaven's next page.
         onContentYChanged: {
-            if (face.onWallhaven && contentHeight > 0 && contentY + height > contentHeight - 2 * face.cellH)
-                WallhavenService.more()
+            if (face.onSite && contentHeight > 0 && contentY + height > contentHeight - 2 * face.cellH)
+                face.online.more()
         }
 
         delegate: Item {
@@ -1164,7 +1170,7 @@ Item {
 
     // Wallhaven: the next page is on its way.
     Rectangle {
-        visible: face.onWallhaven && WallhavenService.loading && WallhavenService.page > 0 && face.viewP < 0.5
+        visible: face.onSite && face.online.loading && face.online.page > 0 && face.viewP < 0.5
         x: face.pageX + (face.pageWidth - width) / 2
         y: face.galleryTop + face.galleryHeight - height - 10
         z: 3
@@ -1199,7 +1205,7 @@ Item {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Page " + (WallhavenService.page + 1) + " of " + WallhavenService.lastPage
+                text: "Page " + (face.online.page + 1) + (face.onAlpha ? "" : " of " + face.online.lastPage)
                 color: mt.pInk
                 font.family: mt.fontFamily
                 font.pixelSize: 13
@@ -1238,8 +1244,8 @@ Item {
         // Wallhaven: an open-ended list (no wrapping, no fresh spin when a page is added),
         // and the next page only once the wheel has come to rest near the end, never while
         // it is turning (a deal spins in from "before the start").
-        allowWrap: !face.onWallhaven
-        keepOnGrow: face.onWallhaven
+        allowWrap: !face.onSite
+        keepOnGrow: face.onSite
         onRestedChanged: {
             if (rested)
                 face.nearEnd(centerIndex)
@@ -1250,7 +1256,7 @@ Item {
     Column {
         x: face.pageX + (face.pageWidth - width) / 2
         y: face.galleryTop + (face.galleryHeight - height) / 2
-        visible: !face.onWallhaven && face.listed && face.matched.length === 0 && face.viewP < 0.5
+        visible: !face.onSite && face.listed && face.matched.length === 0 && face.viewP < 0.5
         spacing: 8
 
         MaterialIcon {
@@ -1287,18 +1293,21 @@ Item {
 
     // Wallhaven: nothing found, too many requests, offline, or not answering.
     WallhavenMessage {
-        readonly property bool nothing: !WallhavenService.loading && WallhavenService.error === ""
-            && WallhavenService.page > 0 && WallhavenService.items.length === 0
-        visible: face.onWallhaven && face.viewP < 0.5 && (WallhavenService.error !== "" || nothing)
+        readonly property bool nothing: !face.online.loading && face.online.error === ""
+            && face.online.page > 0 && face.online.items.length === 0
+        visible: face.onSite && face.viewP < 0.5 && (face.online.error !== "" || nothing)
         x: face.pageX + (face.pageWidth - width) / 2
         y: face.galleryTop + (face.galleryHeight - height) / 2
         maxWidth: Math.min(640, face.pageWidth - 120)
-        kind: WallhavenService.error !== "" ? WallhavenService.error : "empty"
-        query: WallhavenService.query
-        filters: WallhavenService.filters
-        retryIn: WallhavenService.retryIn
-        onRetry: WallhavenService.retry()
-        onClearFilters: WallhavenService.resetFilters()
+        site: face.online.name
+        host: face.online.host
+        home: face.online.home
+        kind: face.online.error !== "" ? face.online.error : "empty"
+        query: face.online.query
+        filters: face.online.filters
+        retryIn: face.online.retryIn
+        onRetry: face.online.retry()
+        onClearFilters: face.online.resetFilters()
         onEditSearch: search.begin("")
         onBackToFolder: face.setSource("folder")
     }
@@ -1338,9 +1347,10 @@ Item {
             width: Math.max(0, controls.x - x - 14)
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            text: !face.onWallhaven ? face.subtitle
-                : (WallhavenService.loading && WallhavenService.page === 0 ? "Searching Wallhaven\u2026"
-                : (WallhavenService.error !== "" ? "Wallhaven" : WallhavenService.description))
+            text: !face.onSite ? face.subtitle
+                : face.online.gathering !== "" ? face.online.gathering
+                : (face.online.loading && face.online.page === 0 ? "Searching " + face.online.name + "\u2026"
+                : (face.online.error !== "" ? face.online.name : face.online.description))
             color: mt.pInkSub
             font.family: mt.fontFamily
             font.pixelSize: 15
@@ -1358,7 +1368,7 @@ Item {
             SearchPill {
                 id: search
 
-                placeholder: face.onWallhaven ? "Search Wallhaven" : "Search wallpapers"
+                placeholder: face.onSite ? "Search " + face.online.name : "Search wallpapers"
                 onTextChanged: face.searchText = text
                 onLeave: face.forceActiveFocus()
             }
@@ -1366,7 +1376,7 @@ Item {
             SortChip {
                 id: sortChip
 
-                label: face.onWallhaven ? WallhavenService.sortLabel : face.sortShort
+                label: face.onSite ? face.online.sortLabel : face.sortShort
                 active: face.sortOpen
                 onClicked: {
                     face.filtersOpen = false
@@ -1376,8 +1386,8 @@ Item {
 
             WallhavenFilterChip {
                 id: filterChip
-                visible: face.onWallhaven
-                count: WallhavenService.filterCount
+                visible: face.onSite
+                count: face.online.filterCount
                 active: face.filtersOpen
                 onClicked: {
                     face.sortOpen = false
@@ -1389,7 +1399,7 @@ Item {
             // default one. The phone steps aside while the chooser is open and comes
             // back on this same side (WallpaperService.pickFolder).
             MagnetButton {
-                visible: !face.onWallhaven
+                visible: !face.onSite
                 icon: "folder_open"
                 label: "Wallpaper folder"
                 active: WallpaperService.customFolder
@@ -1400,21 +1410,21 @@ Item {
             }
 
             MagnetButton {
-                visible: !face.onWallhaven
+                visible: !face.onSite
                 icon: "my_location"
                 label: "Jump to applied"
                 onClicked: face.jumpToApplied()
             }
 
             MagnetButton {
-                visible: !face.onWallhaven
+                visible: !face.onSite
                 icon: "shuffle"
                 label: "Shuffle"
                 onClicked: face.shuffle()
             }
 
             MagnetButton {
-                visible: !face.onWallhaven
+                visible: !face.onSite
                 icon: "refresh"
                 label: "Refresh"
                 badge: face.hasNew
@@ -1436,7 +1446,7 @@ Item {
         GallerySortCard {
             x: controls.x + sortChip.x + sortChip.width - width
             y: face.toolbarH + 6
-            shown: face.sortOpen && !face.onWallhaven
+            shown: face.sortOpen && !face.onSite
             sortMode: face.sortMode
             options: face.sortOptions
             onSelected: mode => {
@@ -1461,15 +1471,30 @@ Item {
             }
         }
 
+        // Alpha Coders only sorts two ways: the folder's small card will do.
+        GallerySortCard {
+            x: Math.min(toolbar.width - width, controls.x + sortChip.x + sortChip.width - width)
+            y: face.toolbarH + 6
+            shown: face.sortOpen && face.onAlpha
+            sortMode: AlphaCodersService.sortInUse
+            options: AlphaCodersService.sorts
+            onSelected: mode => {
+                AlphaCodersService.setSort(mode)
+                face.sortOpen = false
+            }
+        }
+
         WallhavenFilterCard {
             x: Math.max(0, Math.min(toolbar.width - width, controls.x + filterChip.x + filterChip.width - width))
             y: face.toolbarH + 6
-            shown: face.filtersOpen && face.onWallhaven
-            filters: WallhavenService.filters
+            shown: face.filtersOpen && face.onSite
+            basic: face.onAlpha
+            tagChoices: AlphaCodersService.categoryChoices
+            filters: face.online.filters
             screenLabel: face.screenPxW > 0 ? face.screenPxW + "\u00d7" + face.screenPxH : ""
-            onCategoriesPicked: list => WallhavenService.setFilter("categories", list)
-            onPicked: (key, value) => WallhavenService.setFilter(key, value)
-            onResetRequested: WallhavenService.resetFilters()
+            onCategoriesPicked: list => face.online.setFilter("categories", list)
+            onPicked: (key, value) => face.online.setFilter(key, value)
+            onResetRequested: face.online.resetFilters()
         }
     }
 
@@ -1588,7 +1613,7 @@ Item {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Wallhaven"
+                            text: face.online.name
                             color: mt.pInk
                             font.family: mt.fontFamily
                             font.pixelSize: 13
@@ -1600,7 +1625,7 @@ Item {
 
                 // downloading: a bar along the bottom of the picture
                 Rectangle {
-                    visible: face.viewWh !== null && WallhavenService.fetching === face.viewWh.id
+                    visible: face.viewWh !== null && face.online.fetching === face.viewWh.id
                     x: 18
                     y: parent.height - height - 18
                     width: parent.width - 36
@@ -1614,7 +1639,7 @@ Item {
                         x: 2
                         y: 2
                         height: parent.height - 4
-                        width: (parent.width - 4) * WallhavenService.progress
+                        width: (parent.width - 4) * face.online.progress
                         radius: height / 2
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
@@ -1637,7 +1662,7 @@ Item {
 
             Text {
                 visible: face.viewWh !== null
-                text: "WALLHAVEN"
+                text: face.online.name.toUpperCase()
                 color: mt.pInkSub
                 font.family: mt.fontFamily
                 font.pixelSize: 11
@@ -1680,7 +1705,7 @@ Item {
                         face.viewWh.category ? face.viewWh.category.charAt(0).toUpperCase() + face.viewWh.category.slice(1) : "",
                         face.viewWh.resolution.replace("x", " \u00d7 "),
                         face.viewWh.type.toUpperCase(),
-                        WallhavenService.humanSize(face.viewWh.size)
+                        face.online.humanSize(face.viewWh.size)
                     ].filter(t => t !== "") : []
 
                     delegate: Rectangle {
@@ -1801,7 +1826,7 @@ Item {
 
         // the two actions. On Wallhaven everything below the details follows them down
         // (they can wrap), instead of sitting at fixed heights.
-        readonly property bool whDownloading: face.viewWh !== null && WallhavenService.fetching === face.viewWh.id
+        readonly property bool whDownloading: face.viewWh !== null && face.online.fetching === face.viewWh.id
 
         WallpaperActionKey {
             id: deskKey
@@ -1810,9 +1835,9 @@ Item {
             capW: viewerArea.panelW - 8
             icon: viewerArea.whDownloading ? "download" : "desktop_windows"
             label: viewerArea.whDownloading
-                ? "Downloading \u00b7 " + WallhavenService.humanSize(WallhavenService.fetched) + " of " + WallhavenService.humanSize(face.viewWh.size)
+                ? "Downloading \u00b7 " + face.online.humanSize(face.online.fetched) + " of " + face.online.humanSize(face.viewWh.size)
                 : "Set as Desktop"
-            progress: viewerArea.whDownloading ? WallhavenService.progress : -1
+            progress: viewerArea.whDownloading ? face.online.progress : -1
             done: face.justSet === "desktop"
             onClicked: all => face.setDesktop(all)
         }
@@ -1844,7 +1869,7 @@ Item {
                 if (viewerArea.whDownloading)
                     lines.push("Esc stops the download. It goes on when it\u2019s done.")
                 else if (face.viewWh && face.viewPath !== "")
-                    lines.push("In your folder, sets at once: " + WallhavenService.fileNameOf(face.viewWh))
+                    lines.push("In your folder, sets at once: " + face.online.fileNameOf(face.viewWh))
                 if (WallpaperService.perMonitor && face.screenName !== "")
                     lines.push("Changes this monitor (" + face.screenName + ") only. Shift+click: every monitor.")
                 if (!WallpaperService.separateLock)
@@ -1865,12 +1890,12 @@ Item {
                 icon: face.viewPath !== "" ? "check" : "download"
                 text: face.viewPath !== "" ? "Saved" : "Save to folder"
                 available: face.viewPath === "" && !viewerArea.whDownloading
-                onClicked: WallhavenService.fetch(face.viewWh, null)
+                onClicked: face.online.fetch(face.viewWh, null)
             }
 
             WallhavenChip {
                 icon: "open_in_new"
-                text: "wallhaven.cc"
+                text: face.online.host
                 onClicked: Qt.openUrlExternally(face.viewWh.page)
             }
         }

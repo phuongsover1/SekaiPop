@@ -15,7 +15,10 @@ Column {
     // This monitor's theme: Theme.of() gives the shell's own unless the monitor has one.
     readonly property var mt: Theme.of(QsWindow.window)
 
-    // "empty" | "limited" | "offline" | "failed"
+    // "empty" | "limited" | "offline" | "failed" | "nokey"
+    property string site: "Wallhaven"
+    property string host: "wallhaven.cc"
+    property string home: "https://wallhaven.cc"
     property string kind: "empty"
     property string query: ""
     property var filters: WH.DEFAULT_FILTERS
@@ -28,7 +31,7 @@ Column {
     signal backToFolder()
 
     readonly property string sentence: WH.filtersSentence(root.filters)
-    readonly property bool filtered: WH.filterCount(root.filters) > 0
+    readonly property bool filtered: WH.filterCount(root.filters) > 0 || !!root.filters.category
 
     spacing: 10
 
@@ -56,7 +59,8 @@ Column {
             color: mt.pInk
             name: root.kind === "limited" ? "timer"
                 : root.kind === "offline" ? "cloud_off"
-                : root.kind === "failed" ? "error" : "search_off"
+                : root.kind === "failed" ? "error"
+                : root.kind === "nokey" ? "key" : "search_off"
         }
     }
 
@@ -65,10 +69,11 @@ Column {
         width: Math.min(implicitWidth, root.maxWidth)
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideMiddle
-        text: root.kind === "limited" ? "Wallhaven needs a breather"
+        text: root.kind === "limited" ? root.site + " needs a breather"
             : root.kind === "offline" ? "You’re offline"
-            : root.kind === "failed" ? "Wallhaven isn’t answering"
-            : (root.query.trim() !== "" ? "Nothing on Wallhaven for “" + root.query.trim() + "”" : "Nothing on Wallhaven")
+            : root.kind === "failed" ? root.site + " isn’t answering"
+            : root.kind === "nokey" ? root.site + " needs an API key"
+            : (root.query.trim() !== "" ? "Nothing on " + root.site + " for “" + root.query.trim() + "”" : "Nothing on " + root.site)
         color: mt.pInk
         font.family: mt.fontFamily
         font.pixelSize: 24
@@ -84,9 +89,11 @@ Column {
         text: root.kind === "limited"
             ? "Too many searches in one minute, so it’s saying no for a moment. Nothing is lost: this search comes back where it was."
             : root.kind === "offline"
-            ? "Wallhaven needs the internet. Your own pictures, and the ones you already got from Wallhaven, still work."
+            ? root.site + " needs the internet. Your own pictures, and the ones you already got from it, still work."
             : root.kind === "failed"
             ? "The site may be down for a moment. Try again shortly."
+            : root.kind === "nokey"
+            ? "Put your key in ~/.config/sekaipop/alphacoders.key, then try again."
             : (root.sentence !== "" ? root.sentence + " Fewer filters, or a shorter search, usually turns something up."
                                     : "A shorter search, or other words, usually turns something up.")
         color: mt.pInkSub
@@ -130,10 +137,10 @@ Column {
             onClicked: root.backToFolder()
         }
         WallhavenChip {
-            visible: root.kind === "failed"
+            visible: root.kind === "failed" || root.kind === "nokey"
             icon: "open_in_new"
-            text: "Open wallhaven.cc"
-            onClicked: Qt.openUrlExternally("https://wallhaven.cc")
+            text: "Open " + root.host
+            onClicked: Qt.openUrlExternally(root.home)
         }
     }
 }

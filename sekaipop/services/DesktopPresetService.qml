@@ -192,6 +192,7 @@ Singleton {
         "idle.",
         "appFonts.",
         "wallhaven.",
+        "alphacoders.",
         "focus.",
         "timer.",
         "region.",

@@ -245,6 +245,11 @@ Singleton {
         "wallhaven.shape": "landscape",
         "wallhaven.atLeast": "screen",  // "screen" = the monitor the picker is on
         "wallhaven.colour": "",
+        // ===== Alpha Coders in the Wallpapers picker (AlphaCodersService.qml) =====
+        "alphacoders.sort": "highest_rated", // or "newest", "week", "month", "random"
+        "alphacoders.category": "",     // "" = any
+        "alphacoders.shape": "landscape",
+        "alphacoders.atLeast": "screen",
         // ===== Matugen =====
         // The Matugen theme's knobs (Edit Desktop > THEME > Matugen; MatugenMath.js): the
         // scheme, which wallpaper colour leads (-1 = Auto), the contrast (-1 to 1), and

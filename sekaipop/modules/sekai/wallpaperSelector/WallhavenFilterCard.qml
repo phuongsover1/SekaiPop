@@ -22,6 +22,9 @@ Item {
     // "2560×1440": the monitor the picker is on (the "This screen" choice).
     property string screenLabel: ""
     property bool shown: false
+    // Alpha Coders: one category out of `tagChoices` ([{ id, label }]), no colours.
+    property bool basic: false
+    property var tagChoices: []
 
     signal categoriesPicked(var categories)
     signal picked(string key, string value)
@@ -31,8 +34,8 @@ Item {
     readonly property real swatch: 20
     readonly property int perRow: 15
 
-    width: Math.ceil(Math.max(cats.implicitWidth, shapes.implicitWidth, sizes.implicitWidth,
-                              colours.implicitWidth, foot.implicitWidth) + 2 * root.pad)
+    width: Math.ceil(Math.max(root.basic ? tags.implicitWidth : cats.implicitWidth, shapes.implicitWidth, sizes.implicitWidth,
+                              root.basic ? 0 : colours.implicitWidth, foot.implicitWidth) + 2 * root.pad)
     height: col.implicitHeight + 2 * 14
 
     visible: opacity > 0.01
@@ -80,9 +83,10 @@ Item {
             y: 14
             spacing: 7
 
-            Head { text: "CATEGORIES" }
+            Head { text: "CATEGORIES"; visible: !root.basic }
             Row {
                 id: cats
+                visible: !root.basic
                 spacing: 5
                 Repeater {
                     model: WH.CATEGORIES
@@ -97,6 +101,23 @@ Item {
                             if (next.length > 0)
                                 root.categoriesPicked(next)
                         }
+                    }
+                }
+            }
+
+            Head { text: "CATEGORY"; visible: root.basic }
+            Grid {
+                id: tags
+                visible: root.basic
+                columns: 5
+                spacing: 5
+                Repeater {
+                    model: [{ id: "", label: "Any" }].concat(root.tagChoices)
+                    delegate: WallhavenChip {
+                        required property var modelData
+                        text: modelData.label
+                        on: (root.filters.category || "") === modelData.id
+                        onClicked: root.picked("category", modelData.id)
                     }
                 }
             }
@@ -133,9 +154,10 @@ Item {
                 }
             }
 
-            Head { text: "COLOUR"; topPadding: 4 }
+            Head { text: "COLOUR"; topPadding: 4; visible: !root.basic }
             Row {
                 id: colours
+                visible: !root.basic
                 spacing: 8
 
                 WallhavenChip {
@@ -201,7 +223,7 @@ Item {
                     id: resetChip
                     anchors.right: parent.right
                     text: "Reset filters"
-                    available: WH.filterCount(root.filters) > 0
+                    available: WH.filterCount(root.filters) > 0 || !!root.filters.category
                     onClicked: root.resetRequested()
                 }
             }

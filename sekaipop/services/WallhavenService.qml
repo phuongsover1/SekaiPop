@@ -26,6 +26,11 @@ Singleton {
     id: root
 
     readonly property string script: Directories.script("wallpapers/wallhaven.sh")
+    readonly property string name: "Wallhaven"
+    readonly property string host: "wallhaven.cc"
+    readonly property string home: "https://wallhaven.cc"
+    // (Alpha Coders gathers some lists first; Wallhaven never does.)
+    readonly property string gathering: ""
     // Where downloads go: the picker's own folder, so they are in "My folder" like any other
     // picture (the picker lists only the folder itself, not folders inside it). They are
     // named wallhaven-<id>.<ext>, which is how "already downloaded" knows them again.
