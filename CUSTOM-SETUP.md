@@ -1,9 +1,11 @@
 # Cài bản fork này trên máy mới
 
-Fork này khác SekaiPop gốc ở hai điểm:
+Fork này khác SekaiPop gốc ở các điểm:
 
 - Wallpaper có thêm nguồn **Alpha Coders** (category, random, xem nhiều nhất tuần/tháng).
 - **Spotify được ưu tiên** hơn các trình phát khác, cả ở widget lẫn phím media.
+- Nút cập nhật trên bar chạy **`cachy-update`** (không phải CachyOS thì cần tự cài gói `cachy-update`).
+- Mở máy là có sẵn **kitty** trong scratchpad `Super + F1` (`Super + Shift + F1` mở thêm).
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 
@@ -27,7 +29,7 @@ env SEKAIPOP_REPO=https://github.com/phuongsover1/SekaiPop.git bash /tmp/sekaipo
 
 Phải có `SEKAIPOP_REPO`, nếu không sẽ cài bản gốc. Cài như trên thì nút **Update now** cũng tự trỏ vào fork.
 
-Khi được hỏi về Hyprland, chọn thay bằng cấu hình của SekaiPop (mặc định) để có phím media ưu tiên Spotify.
+Khi được hỏi về Hyprland, chọn thay bằng cấu hình của SekaiPop (mặc định) để có phím media ưu tiên Spotify. Scratchpad nằm trong `hypr/custom/`, nên nếu máy đã có sẵn thư mục `custom/` thì file cũ của bạn được giữ.
 
 ## 3. Khôi phục cấu hình riêng
 
