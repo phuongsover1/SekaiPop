@@ -23,6 +23,8 @@
 #                                           keep their frames and timing. Prints the theme
 #                                           name. The work is win-cursor.py (next to this
 #                                           file; its header says how roles are found).
+#   icon-cursor.sh imported                 the cursor themes `import` made, one per line
+#   icon-cursor.sh remove <theme>           delete one of those (and nothing else)
 #   icon-cursor.sh check                    what is installed / set up, for debugging
 #
 # WHAT IT WRITES (only the keys named here; nothing else of yours is replaced)
@@ -187,6 +189,21 @@ need_size() {
         ''|*[!0-9]*) say "not a size: $1"; exit 2 ;;
     esac
     if [ "$1" -lt 8 ] || [ "$1" -gt 256 ]; then say "size out of range (8-256): $1"; exit 2; fi
+}
+
+# Only what win-cursor.py made, in the folder it writes to: its mark is in index.theme.
+is_imported() {
+    case "$1" in ''|.|..) return 1 ;; esac
+    valid_name "$1" && [ ! -L "$datadir/icons/$1" ] && [ -d "$datadir/icons/$1/cursors" ] \
+        && grep -q '^Comment=Converted from a Windows cursor pack' "$datadir/icons/$1/index.theme" 2>/dev/null
+}
+
+list_imported() {
+    for t in "$datadir/icons"/*/; do
+        n="${t%/}"; n="${n##*/}"
+        is_imported "$n" && printf '%s\n' "$n"
+    done
+    return 0
 }
 
 # ===== KDE =====
@@ -511,6 +528,11 @@ case "$mode_cmd" in
         else
             exec "$py" "$here/win-cursor.py" "$1"
         fi ;;
+    imported)
+        list_imported ;;
+    remove)
+        is_imported "$1" || { say "not an imported cursor theme: $1"; exit 2; }
+        rm -rf -- "$datadir/icons/$1" ;;
     check)
         do_check ;;
     *)

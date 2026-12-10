@@ -39,6 +39,8 @@ Singleton {
     // Installed themes, by name.
     property var iconThemes: []
     property var cursorThemes: []
+    // The ones made by "Import Windows cursors": the only ones that can be deleted here.
+    property var importedCursors: []
 
     // What the system has right now (from GNOME's settings), and what was chosen here.
     property string currentIcon: ""
@@ -230,6 +232,25 @@ Singleton {
         root.refresh()
     }
 
+    // Delete an imported theme. If it is the one in use, another is switched to first: one
+    // that was not imported if there is any.
+    function removeCursor(name) {
+        if (remover.running || root.importedCursors.indexOf(name) < 0)
+            return
+        if (name === root.shownCursor) {
+            const others = root.cursorThemes.filter(n => n !== name)
+            const next = others.find(n => root.importedCursors.indexOf(n) < 0) || others[0]
+            if (next)
+                root.setCursor(next, root.shownSize)
+        }
+        remover.exec(["sh", root.script, "remove", name])
+    }
+
+    Process {
+        id: remover
+        onExited: (code, status) => root.refresh()
+    }
+
     // ===== Windows cursors =====
     // True while the file chooser is open / while a pack is being converted.
     property bool picking: false
@@ -405,6 +426,7 @@ Singleton {
     function refresh() {
         if (!iconList.running) iconList.exec(["sh", root.script, "list", "icons"])
         if (!cursorList.running) cursorList.exec(["sh", root.script, "list", "cursors"])
+        if (!importedList.running) importedList.exec(["sh", root.script, "imported"])
         if (!getter.running) getter.exec(["sh", root.script, "get"])
     }
 
@@ -420,6 +442,11 @@ Singleton {
     Process {
         id: cursorList
         stdout: StdioCollector { onStreamFinished: root.cursorThemes = root.lines(text) }
+    }
+
+    Process {
+        id: importedList
+        stdout: StdioCollector { onStreamFinished: root.importedCursors = root.lines(text) }
     }
 
     Process {
@@ -519,6 +546,8 @@ Singleton {
         function importcursor(path: string, apply: bool): void { root.importPack(path, apply) }
 
         function pickcursor(): void { root.pickPack("") }
+
+        function removecursor(name: string): void { root.removeCursor(name) }
 
         // The file the shell uses for an icon name right now (for finding out why one is wrong).
         function lookup(name: string): string {

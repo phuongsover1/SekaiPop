@@ -1202,6 +1202,37 @@ SettingsPage {
             onActivated: IconCursorService.pickPack("settings")
         }
 
+        // One row per imported theme. The first press arms it, the second deletes.
+        Repeater {
+            model: IconCursorService.importedCursors
+
+            SettingAction {
+                id: removeRow
+                required property string modelData
+                property bool armed: false
+
+                icon: "delete"
+                label: "Delete " + modelData
+                detail: armed ? "Press again to delete it"
+                      : (modelData === IconCursorService.shownCursor ? "Imported, in use" : "Imported cursor theme")
+                busy: armed
+                onActivated: {
+                    if (armed) {
+                        armed = false
+                        IconCursorService.removeCursor(modelData)
+                    } else {
+                        armed = true
+                    }
+                }
+
+                Timer {
+                    running: removeRow.armed
+                    interval: 4000
+                    onTriggered: removeRow.armed = false
+                }
+            }
+        }
+
         SettingAction {
             icon: "undo"
             label: "Use the system's"

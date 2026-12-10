@@ -7,6 +7,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Nút cập nhật trên bar chạy **`cachy-update`** (không phải CachyOS thì cần tự cài gói `cachy-update`).
 - Mở máy là có sẵn **kitty** trong scratchpad `Super + F1` (`Super + Shift + F1` mở thêm).
 - Cheatsheet có thêm mục **Kitty** (phím tab và chia khung).
+- Settings > Desktop có nút **xóa cursor đã import**.
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 
