@@ -16,8 +16,10 @@ Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy đư�
 Những thứ này **không có trong repo**:
 
 ```sh
-tar -czf ~/sekaipop-backup.tar.gz -C ~ .config/sekaipop .config/hypr/custom .config/hypr/sekaipop_overrides.lua .local/share/sekaipop .local/state/sekaipop
+sh -c 'cd ~ && { printf "%s\n" .config/sekaipop .config/hypr/custom .config/hypr/sekaipop_overrides.lua .local/share/sekaipop .local/state/sekaipop; grep -l "^Comment=Converted from a Windows cursor pack" .local/share/icons/*/index.theme | sed "s#/index.theme##"; } | tar -czf sekaipop-backup.tar.gz -T -'
 ```
+
+Lệnh này lấy cả các **cursor đã import** (tự tìm, không cần ghi tên). Xem trong file nén có gì: `tar -tzf ~/sekaipop-backup.tar.gz`.
 
 File nén chứa API key, đừng đưa lên GitHub hay gửi cho ai.
 
