@@ -63,8 +63,20 @@ Scope {
         return m ? "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg" : ""
     }
 
+    function isSpotify(p) {
+        return /^org\.mpris\.MediaPlayer2\.spotify(\.|$)/.test(p.dbusName ?? "")
+    }
+
     function pickPlayer() {
         const list = Mpris.players.values
+
+        // Rule 0: Spotify always wins.
+        for (let i = 0; i < list.length; i++) {
+            const p = list[i]
+            if (isSpotify(p)
+                    && (p.playbackState === MprisPlaybackState.Playing || p.trackTitle !== ""))
+                return p
+        }
 
         // Rule 1: the last player that actually started playing keeps
         // the widget for as long as it's still around, playing or
