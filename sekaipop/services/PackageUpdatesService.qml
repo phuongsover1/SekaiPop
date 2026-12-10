@@ -155,10 +155,7 @@ Singleton {
 
     // ===== running the update =====
     readonly property string updateScript:
-        "checkupdates 2>/dev/null; echo; "
-        + "if command -v paru >/dev/null 2>&1; then paru; "
-        + "elif command -v yay >/dev/null 2>&1; then yay; "
-        + "else sudo pacman -Syu; fi; "
+        "cachy-update; "
         + "echo; printf 'Press Enter to close '; read _"
 
     function terminalCommand() {
