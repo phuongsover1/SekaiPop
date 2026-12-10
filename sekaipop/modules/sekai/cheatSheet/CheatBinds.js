@@ -914,8 +914,33 @@ function build(raw, shellOnly, showAll) {
             });
         }
     }
+    if (!shellOnly) notes.push(kittyNote());
     lastHiddenCount = hidden;
     return notes;
+}
+
+// Keys that work inside kitty (its defaults). Hyprland doesn't know about
+// them, so they are written out here: [mask, keycap, sentence].
+var KITTY_KEYS = [
+    [5, "T", "New tab"],
+    [5, "Q", "Close tab"],
+    [5, "← →", "Previous / next tab"],
+    [13, "T", "Rename tab"],
+    [5, "Enter", "Split: new pane"],
+    [5, "W", "Close pane"],
+    [5, "[ ]", "Previous / next pane"],
+    [5, "L", "Next layout"]
+];
+
+function kittyNote() {
+    return {
+        id: "kitty0", title: "Kitty", kind: "notebook", icon: "terminal",
+        rows: KITTY_KEYS.map(function (k) {
+            var mods = modNames(k[0]);
+            return { mods: mods, mask: k[0], caps: [k[1]], label: k[2], dup: false,
+                     text: (mods.join(" ") + " " + k[1] + " " + k[2] + " kitty terminal").toLowerCase() };
+        })
+    };
 }
 
 function noteHeight(n) {

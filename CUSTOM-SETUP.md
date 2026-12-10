@@ -6,6 +6,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - **Spotify được ưu tiên** hơn các trình phát khác, cả ở widget lẫn phím media.
 - Nút cập nhật trên bar chạy **`cachy-update`** (không phải CachyOS thì cần tự cài gói `cachy-update`).
 - Mở máy là có sẵn **kitty** trong scratchpad `Super + F1` (`Super + Shift + F1` mở thêm).
+- Cheatsheet có thêm mục **Kitty** (phím tab và chia khung).
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 
