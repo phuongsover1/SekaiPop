@@ -6,6 +6,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - **Spotify được ưu tiên** hơn các trình phát khác, cả ở widget lẫn phím media.
 - Nút cập nhật trên bar chạy **`cachy-update`** (không phải CachyOS thì cần tự cài gói `cachy-update`).
 - Mở máy là có sẵn **kitty** trong scratchpad `Super + F1` (`Super + Shift + F1` mở thêm).
+- **Spotify** luôn mở trong scratchpad `Super + F3` (chưa chạy thì phím này mở luôn).
 - Cheatsheet có thêm mục **Kitty** (phím tab và chia khung).
 - Settings > Desktop có nút **xóa cursor đã import**.
 
