@@ -1,3 +1,5 @@
+> **Fork cá nhân.** Cài trên máy mới: xem [CUSTOM-SETUP.md](CUSTOM-SETUP.md).
+
 <div align="center">
 
 <h1>SekaiPop</h1>

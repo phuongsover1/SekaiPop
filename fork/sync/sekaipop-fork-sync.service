@@ -1,0 +1,6 @@
+[Unit]
+Description=Merge SekaiPop updates into the fork
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/sekaipop-mods/fork/sync.sh

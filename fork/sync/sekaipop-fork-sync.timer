@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for SekaiPop updates for the fork
+
+[Timer]
+OnStartupSec=3min
+OnUnitActiveSec=3h
+
+[Install]
+WantedBy=timers.target

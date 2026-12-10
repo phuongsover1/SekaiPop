@@ -1,0 +1,113 @@
+# Cài bản fork này trên máy mới
+
+Fork này khác SekaiPop gốc ở hai điểm:
+
+- Wallpaper có thêm nguồn **Alpha Coders** (category, random, xem nhiều nhất tuần/tháng).
+- **Spotify được ưu tiên** hơn các trình phát khác, cả ở widget lẫn phím media.
+
+Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
+
+## 1. Trên máy cũ: sao lưu cấu hình riêng (nếu còn)
+
+Những thứ này **không có trong repo**:
+
+```sh
+tar -czf ~/sekaipop-backup.tar.gz -C ~ .config/sekaipop .config/hypr/custom .config/hypr/sekaipop_overrides.lua .local/share/sekaipop .local/state/sekaipop
+```
+
+File nén chứa API key, đừng đưa lên GitHub hay gửi cho ai.
+
+## 2. Cài SekaiPop từ fork
+
+```sh
+sudo pacman -S --needed git curl github-cli
+curl -fsSL https://raw.githubusercontent.com/phuongsover1/SekaiPop/main/get.sh -o /tmp/sekaipop-get.sh
+env SEKAIPOP_REPO=https://github.com/phuongsover1/SekaiPop.git bash /tmp/sekaipop-get.sh
+```
+
+Phải có `SEKAIPOP_REPO`, nếu không sẽ cài bản gốc. Cài như trên thì nút **Update now** cũng tự trỏ vào fork.
+
+Khi được hỏi về Hyprland, chọn thay bằng cấu hình của SekaiPop (mặc định) để có phím media ưu tiên Spotify.
+
+## 3. Khôi phục cấu hình riêng
+
+Bỏ qua nếu không có file sao lưu.
+
+```sh
+tar -xzf ~/sekaipop-backup.tar.gz -C ~
+```
+
+`monitors.lua` không nằm trong bản sao lưu vì phụ thuộc màn hình; trình cài đặt tự tạo file mới.
+
+## 4. API key Alpha Coders
+
+Bỏ qua nếu đã khôi phục ở bước 3. Lấy key trong tài khoản trên alphacoders.com, rồi dán vào file (một dòng duy nhất):
+
+```sh
+mkdir -p ~/.config/sekaipop
+touch ~/.config/sekaipop/alphacoders.key
+chmod 600 ~/.config/sekaipop/alphacoders.key
+nano ~/.config/sekaipop/alphacoders.key
+```
+
+Giới hạn của key cá nhân: 30 request/phút, 500/ngày.
+
+## 5. Tự động gộp update của SekaiPop gốc vào fork
+
+Đăng nhập GitHub (chọn HTTPS) và đặt tên, email cho các commit gộp:
+
+```sh
+gh auth login -h github.com
+gh auth setup-git
+git config --global user.name "Tên của bạn"
+git config --global user.email "email-cua-ban@example.com"
+```
+
+Clone fork (clone đầy đủ, không dùng `--depth`) và thêm repo gốc:
+
+```sh
+git clone https://github.com/phuongsover1/SekaiPop.git ~/SekaiPop-fork
+git -C ~/SekaiPop-fork remote add upstream https://github.com/Blapples/SekaiPop.git
+```
+
+Cài script đồng bộ và bật timer:
+
+```sh
+mkdir -p ~/.local/share/sekaipop-mods/fork ~/.config/systemd/user
+cp ~/SekaiPop-fork/fork/sync/sync.sh ~/.local/share/sekaipop-mods/fork/
+cp ~/SekaiPop-fork/fork/sync/sekaipop-fork-sync.service ~/SekaiPop-fork/fork/sync/sekaipop-fork-sync.timer ~/.config/systemd/user/
+chmod +x ~/.local/share/sekaipop-mods/fork/sync.sh
+systemctl --user daemon-reload
+systemctl --user enable --now sekaipop-fork-sync.timer
+```
+
+## 6. Kiểm tra
+
+```sh
+systemctl --user start sekaipop-fork-sync.service
+journalctl --user -u sekaipop-fork-sync.service -n 10 --no-pager
+sh ~/.config/quickshell/sekaipop/scripts/system/update-check.sh info
+```
+
+- Log không có dòng lỗi.
+- `remote=` là `https://github.com/phuongsover1/SekaiPop.git`.
+- Mở trình chọn wallpaper, thấy nút **Alpha Coders**.
+
+## Dùng hằng ngày
+
+- Timer chạy sau khi đăng nhập và mỗi 3 giờ. Có bản mới thì gộp vào fork, bạn cài bằng **Settings > About / Update > Update now**.
+- Update now chỉ cập nhật shell. Thay đổi về cấu hình Hyprland (gồm phím media) chỉ áp dụng khi chạy lại bước 2.
+- Muốn sửa tính năng: sửa trong `~/SekaiPop-fork`, commit, push, rồi bấm Update now. Sửa thẳng trong `~/.config/quickshell/sekaipop` sẽ mất ở lần update sau.
+
+## Khi báo xung đột
+
+```sh
+cd ~/SekaiPop-fork
+git pull --ff-only origin main
+git fetch upstream
+git merge upstream/main
+# sửa các file bị đánh dấu xung đột
+git add -A
+git commit
+git push origin main
+```
