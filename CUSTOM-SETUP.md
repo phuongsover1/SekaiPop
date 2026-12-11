@@ -9,6 +9,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - **Spotify** luôn mở trong scratchpad `Super + F3` (chưa chạy thì phím này mở luôn).
 - Cheatsheet có thêm mục **Kitty** (phím tab và chia khung).
 - Settings > Desktop có nút **xóa cursor đã import**.
+- Trình chọn wallpaper có nút **Move to trash** (hoặc phím `Delete`, bấm hai lần): đưa ảnh/video trong thư mục vào thùng rác.
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 

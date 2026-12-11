@@ -99,8 +99,8 @@ Item {
     property real pos: 0
 
     readonly property int centerIndex: root.count === 0 ? -1 : root.mod(Math.round(root.pos), root.count)
-    readonly property string focusPath: root.centerIndex >= 0 ? (root.items[root.centerIndex].filePath || "") : ""
-    readonly property string focusName: root.centerIndex >= 0 ? root.baseName(root.items[root.centerIndex].fileName || "") : ""
+    readonly property string focusPath: root.centerIndex >= 0 ? (root.items[root.centerIndex]?.filePath || "") : ""
+    readonly property string focusName: root.centerIndex >= 0 ? root.baseName(root.items[root.centerIndex]?.fileName || "") : ""
 
     // The side being marked wears its own colours (the lockscreen's on its tab):
     // the check badge goes markA -> markB, the ring and the lit things are markB.
@@ -109,8 +109,8 @@ Item {
     // don't flicker through every picture that goes past.
     property int shownIndex: -1
     readonly property bool shownOk: root.shownIndex >= 0 && root.shownIndex < root.count
-    readonly property string shownPath: root.shownOk ? (root.items[root.shownIndex].filePath || "") : ""
-    readonly property string shownName: root.shownOk ? root.baseName(root.items[root.shownIndex].fileName || "") : ""
+    readonly property string shownPath: root.shownOk ? (root.items[root.shownIndex]?.filePath || "") : ""
+    readonly property string shownName: root.shownOk ? root.baseName(root.items[root.shownIndex]?.fileName || "") : ""
 
     function syncShown() {
         root.shownIndex = root.centerIndex

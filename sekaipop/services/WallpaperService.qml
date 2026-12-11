@@ -1192,6 +1192,109 @@ Singleton {
         onTriggered: root.random("")
     }
 
+    // ===== deleting a wallpaper file =====
+    // The file goes to the desktop's trash (`gio trash`), never straight off the
+    // disk. Anything still showing it (a monitor, the lockscreen, the saved
+    // default) is given another picture from the folder first, so a restart does
+    // not come back to a file that is gone.
+    signal trashed(string path)
+    signal trashFailed(string path, string reason)
+
+    function inUse(path) {
+        return root.defaultPath === path || root.lockDefaultPath === path
+            || Object.values(root.screenPaths).indexOf(path) >= 0
+            || Object.values(root.lockScreenPaths).indexOf(path) >= 0;
+    }
+
+    // Another file from the folder, a picture if there is one. "" = none.
+    function replacementFor(path) {
+        const others = [];
+        for (let i = 0; i < files.count; i++) {
+            const p = files.get(i, "filePath");
+            if (p && p !== path)
+                others.push(p);
+        }
+        const pictures = others.filter(p => !root.isVideo(p));
+        const list = pictures.length > 0 ? pictures : others;
+        return list.length > 0 ? list[Math.floor(Math.random() * list.length)] : "";
+    }
+
+    function replaceEverywhere(path, next) {
+        const swapped = map => {
+            const out = Object.assign({}, map);
+            const names = Object.keys(out).filter(n => out[n] === path);
+            for (const n of names)
+                out[n] = next;
+            return { map: out, names: names };
+        };
+        const desk = swapped(root.screenPaths);
+        const lock = swapped(root.lockScreenPaths);
+        const deskDefault = root.defaultPath === path;
+        const lockDefault = root.lockDefaultPath === path;
+
+        if (desk.names.length > 0) {
+            root.screenPaths = desk.map;
+            screensSaver.saveAll();
+        }
+        if (deskDefault) {
+            root.defaultPath = next;
+            saver.save(next);
+        }
+        if (lock.names.length > 0) {
+            root.lockScreenPaths = lock.map;
+            lockScreensSaver.saveAll();
+        }
+        if (lockDefault) {
+            root.lockDefaultPath = next;
+            lockSaver.save(next);
+        }
+
+        // A video has to get its first frame before it can be shown.
+        if (root.isVideo(next)) {
+            if (deskDefault || desk.names.length > 0)
+                root.queueStill(next, "", false);
+            if (lockDefault || lock.names.length > 0)
+                root.queueStill(next, "", false, true);
+        }
+
+        for (const n of desk.names)
+            HookService.emit("wallpaper", [next, n]);
+        if (deskDefault && !root.perMonitor)
+            HookService.emit("wallpaper", [next, ""]);
+        for (const n of lock.names)
+            HookService.emit("lockWallpaper", [next, n]);
+        if (lockDefault)
+            HookService.emit("lockWallpaper", [next, ""]);
+    }
+
+    function trash(path) {
+        if (!path || trasher.running)
+            return;
+        if (root.inUse(path) && root.replacementFor(path) === "") {
+            root.trashFailed(path, "It is in use and there is no other wallpaper to switch to.");
+            return;
+        }
+        trasher.path = path;
+        trasher.exec(["gio", "trash", "--", path]);
+    }
+
+    Process {
+        id: trasher
+
+        property string path: ""
+
+        onExited: exitCode => {
+            if (exitCode !== 0) {
+                root.trashFailed(trasher.path, "Could not move it to the trash.");
+                return;
+            }
+            // only once it is really gone, so a failure changes nothing
+            if (root.inUse(trasher.path))
+                root.replaceEverywhere(trasher.path, root.replacementFor(trasher.path));
+            root.trashed(trasher.path);
+        }
+    }
+
     IpcHandler {
         target: "wallpaper"
 

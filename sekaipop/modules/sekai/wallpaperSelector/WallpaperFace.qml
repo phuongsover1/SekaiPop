@@ -37,7 +37,8 @@ import qs.modules.sekai.phone
 // change this monitor only, and Shift+click changes every monitor. Set as
 // Lockscreen turns "Separate Lockscreen Wallpaper" on if it is off (the
 // lockscreen would otherwise just follow the desktop), keeping what the
-// lockscreen shows now.
+// lockscreen shows now. A picture from the folder can also be moved to the trash
+// from here: press the key (or Delete) twice.
 //
 // The gallery has two looks, switched by the round button at the end of the
 // toolbar: the WHEEL (WallpaperWheel.qml, the default: a Ferris wheel the
@@ -47,7 +48,8 @@ import qs.modules.sekai.phone
 // Keys: arrows move (on the wheel Left / Right turn it), Enter opens, Escape
 // steps back (sort menu, search, viewer, then the launcher phone), Tab flips
 // Desktop / Lockscreen, Home / End.
-// In the viewer: Left / Right = previous / next, Enter = Set as Desktop.
+// In the viewer: Left / Right = previous / next, Enter = Set as Desktop, Delete
+// (twice) = move to the trash. Delete in the gallery opens the viewer and asks.
 //
 // The camera cut-out is on the left edge, so everything beside it keeps
 // `safeLeft` clear. Pure UI apart from WallpaperService: the only thing it
@@ -297,8 +299,81 @@ Item {
                 if (status === FolderListModel.Ready)
                     face.refresh()
             } else {
-                face.hasNew = true
+                Qt.callLater(face.checkFolder)
             }
+        }
+    }
+
+    // Does the folder differ from what is listed? (A file this gallery trashed
+    // itself is already off the list, so it does not light the dot.)
+    function checkFolder() {
+        const listed = new Set(face.items.map(it => it.filePath))
+        let differs = files.count !== listed.size
+        for (let i = 0; !differs && i < files.count; i++)
+            differs = !listed.has(files.get(i, "filePath"))
+        face.hasNew = differs
+    }
+
+    // ===== deleting =====
+    // The first press arms it, the second one moves the file to the trash.
+    property bool trashArmed: false
+    property string trashNote: ""
+    readonly property bool canTrash: face.viewing && !face.onSite && face.viewPath !== ""
+
+    function pressTrash() {
+        if (!face.canTrash)
+            return
+        face.trashNote = ""
+        if (!face.trashArmed) {
+            face.trashArmed = true
+            trashTimer.restart()
+            return
+        }
+        face.trashArmed = false
+        WallpaperService.trash(face.viewPath)
+    }
+
+    // Delete in the gallery: show which picture it means, then ask.
+    function askTrash(i) {
+        if (face.onSite || i < 0)
+            return
+        face.showIndex(i)
+        face.pressTrash()
+    }
+
+    Timer {
+        id: trashTimer
+        interval: 4000
+        onTriggered: face.trashArmed = false
+    }
+
+    Connections {
+        target: WallpaperService
+
+        function onTrashed(path) {
+            const open = face.viewing && face.viewPath === path
+            face.items = face.items.filter(it => it.filePath !== path)
+            // the sites' "already downloaded" marks
+            WallhavenService.readHave()
+            AlphaCodersService.readHave()
+            if (face.onSite)
+                return
+            const at = face.viewIndex
+            face.recompute()
+            Qt.callLater(face.checkFolder)
+            if (!open)
+                return
+            if (face.matched.length > 0) {
+                face.showIndex(Math.min(at, face.matched.length - 1))
+            } else {
+                face.viewIndex = -1
+                face.viewPath = ""
+            }
+        }
+
+        function onTrashFailed(path, reason) {
+            if (face.viewing && face.viewPath === path)
+                face.trashNote = reason
         }
     }
 
@@ -435,6 +510,8 @@ Item {
         // the wheel follows the viewer's Left / Right, so Gallery lands on it
         wheelView.rotateTo(k)
         face.justSet = ""
+        face.trashArmed = false
+        face.trashNote = ""
     }
 
     // The round button at the toolbar's end: wheel <-> grid, keeping the place.
@@ -457,6 +534,8 @@ Item {
             grid.positionViewAtIndex(face.viewIndex, GridView.Contain)
         face.viewIndex = -1
         face.justSet = ""
+        face.trashArmed = false
+        face.trashNote = ""
     }
 
     // Escape: one step back.
@@ -465,6 +544,8 @@ Item {
             face.sortOpen = false
         else if (face.filtersOpen)
             face.filtersOpen = false
+        else if (face.trashArmed)
+            face.trashArmed = false
         else if (WallhavenService.fetching !== "")
             WallhavenService.cancelFetch()
         else if (AlphaCodersService.fetching !== "")
@@ -568,6 +649,11 @@ Item {
             } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
                 face.setDesktop((event.modifiers & Qt.ShiftModifier) !== 0)
                 event.accepted = true
+            } else if (k === Qt.Key_Delete) {
+                // a held key must not confirm itself
+                if (!event.isAutoRepeat)
+                    face.pressTrash()
+                event.accepted = true
             }
             return
         }
@@ -581,6 +667,12 @@ Item {
         if (WallpaperService.separateLock && (k === Qt.Key_Tab || k === Qt.Key_Backtab)) {
             face.sortOpen = false
             face.target = face.lockMode ? "desktop" : "lock"
+            event.accepted = true
+            return
+        }
+        if (k === Qt.Key_Delete) {
+            if (!event.isAutoRepeat)
+                face.askTrash(face.carousel ? wheelView.centerIndex : (face.keyNav ? grid.currentIndex : -1))
             event.accepted = true
             return
         }
@@ -1874,6 +1966,8 @@ Item {
                     lines.push("Changes this monitor (" + face.screenName + ") only. Shift+click: every monitor.")
                 if (!WallpaperService.separateLock)
                     lines.push("Set as Lockscreen turns on a separate lockscreen wallpaper.")
+                if (face.trashNote !== "")
+                    lines.push(face.trashNote)
                 return lines.join("\n")
             }
         }
@@ -1900,10 +1994,22 @@ Item {
             }
         }
 
+        // A picture from the folder: move it to the trash.
+        WallhavenChip {
+            id: trashKey
+            visible: !face.onSite
+            x: viewerArea.panelX
+            y: viewerNote.y + (viewerNote.text !== "" ? viewerNote.height + 12 : 0)
+            icon: "delete"
+            text: face.trashArmed ? "Press again to delete" : "Move to trash"
+            on: face.trashArmed
+            onClicked: face.pressTrash()
+        }
+
         // previous / next (through what the search and sort show)
         Row {
             x: viewerArea.panelX
-            y: face.viewWh ? Math.max(viewerArea.cardH - 40, whRow.y + whRow.height + 14) : viewerArea.cardH - 40
+            y: Math.max(viewerArea.cardH - 40, face.viewWh ? whRow.y + whRow.height + 14 : trashKey.y + trashKey.height + 14)
             spacing: 14
 
             SekaiNavKey {
