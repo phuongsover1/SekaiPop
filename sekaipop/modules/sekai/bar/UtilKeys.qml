@@ -107,7 +107,9 @@ GridLayout {
         active: grid.src ? grid.src.performanceOn : false
         keyWidth: grid.keyWidth; keyHeight: grid.keyHeight; iconSize: grid.iconSize
         tip: grid.tips; barPosition: grid.barPosition
+        rightClickable: true
         onClicked: grid.src.cycleProfile()
+        onRightClicked: grid.src.cycleProfile(true)
     }
 
     UtilKey {

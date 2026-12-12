@@ -136,15 +136,14 @@ Item {
         ? "energy_savings_leaf"
         : (PowerProfiles.profile === PowerProfile.Performance ? "speed" : "balance")
 
-    function cycleProfile() {
-        const p = PowerProfiles.profile
-        if (p === PowerProfile.PowerSaver)
-            PowerProfiles.profile = PowerProfile.Balanced
-        else if (p === PowerProfile.Balanced)
-            PowerProfiles.profile = PowerProfiles.hasPerformanceProfile
-                ? PowerProfile.Performance : PowerProfile.PowerSaver
-        else
-            PowerProfiles.profile = PowerProfile.PowerSaver
+    // Left click goes saver -> balanced -> performance -> saver; right click
+    // (`back`) goes the other way. Without a performance profile it is two steps.
+    function cycleProfile(back) {
+        const order = [PowerProfile.PowerSaver, PowerProfile.Balanced];
+        if (PowerProfiles.hasPerformanceProfile)
+            order.push(PowerProfile.Performance);
+        const at = Math.max(0, order.indexOf(PowerProfiles.profile));
+        PowerProfiles.profile = order[(at + (back ? order.length - 1 : 1)) % order.length];
     }
 
     // ===== On-screen keyboard =====

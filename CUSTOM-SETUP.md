@@ -10,6 +10,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Cheatsheet có thêm mục **Kitty** (phím tab và chia khung).
 - Settings > Desktop có nút **xóa cursor đã import**.
 - Trình chọn wallpaper có nút **Move to trash** (hoặc phím `Delete`, bấm hai lần): đưa ảnh/video trong thư mục vào thùng rác.
+- Nút **power profile** trên bar: chuột trái chuyển tiến, **chuột phải chuyển lùi**.
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 

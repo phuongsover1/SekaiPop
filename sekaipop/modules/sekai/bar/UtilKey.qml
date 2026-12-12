@@ -37,6 +37,10 @@ Item {
     property int iconSize: 20
 
     signal clicked()
+    // Right click. Only taken from the pointer when `rightClickable` is on, so
+    // the keys that do nothing with it leave the click to whatever is behind.
+    property bool rightClickable: false
+    signal rightClicked()
 
     implicitWidth: root.keyWidth
     implicitHeight: root.keyHeight
@@ -77,7 +81,13 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        acceptedButtons: root.rightClickable ? (Qt.LeftButton | Qt.RightButton) : Qt.LeftButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton)
+                root.rightClicked()
+            else
+                root.clicked()
+        }
     }
 
     BarTip {
