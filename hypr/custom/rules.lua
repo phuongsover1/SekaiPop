@@ -13,3 +13,32 @@ hl.window_rule({ match = { class = "^([Ss]potify)$" }, center = true })
 hl.window_rule({ match = { class = "^([Ss]potify)$" }, workspace = "special:spotify_space silent" })
 -- Opening the scratchpad while it is empty starts Spotify
 hl.workspace_rule({ workspace = "special:spotify_space", on_created_empty = "command -v spotify >/dev/null && exec spotify || exec spotify-launcher" })
+
+-- --- Blueman: float ở giữa màn hình ---
+hl.window_rule({ match = { class = "^(\\.?blueman-manager(-wrapped)?)$" }, float = true })
+hl.window_rule({ match = { class = "^(\\.?blueman-manager(-wrapped)?)$" }, size = { "(monitor_w*0.45)", "(monitor_h*0.55)" } })
+hl.window_rule({ match = { class = "^(\\.?blueman-manager(-wrapped)?)$" }, center = true })
+
+-- --- Công cụ cài đặt: float ở giữa màn hình ---
+local settings_apps = "^(nvidia-settings|system-config-printer|qt5ct|qt6ct|org\\.fcitx\\.fcitx5-config-qt)$"
+hl.window_rule({ match = { class = settings_apps }, float = true })
+hl.window_rule({ match = { class = settings_apps }, size = { "(monitor_w*0.45)", "(monitor_h*0.55)" } })
+hl.window_rule({ match = { class = settings_apps }, center = true })
+
+-- Cửa sổ nhỏ: giữ kích thước riêng của app
+hl.window_rule({ match = { class = "^(galculator|blueman-adapters)$" }, float = true })
+hl.window_rule({ match = { class = "^(galculator|blueman-adapters)$" }, center = true })
+-- Lọc theo title để không làm float luôn cửa sổ file của Thunar
+hl.window_rule({ match = { class = "^([Tt]hunar)$", title = "^(Thunar Preferences)$" }, float = true })
+hl.window_rule({ match = { class = "^([Tt]hunar)$", title = "^(Thunar Preferences)$" }, center = true })
+
+-- --- Cài gói: float to hơn để xem danh sách ---
+local package_apps = "^(cachyos-pi|com\\.shellyorg\\.shelly)$"
+hl.window_rule({ match = { class = package_apps }, float = true })
+hl.window_rule({ match = { class = package_apps }, size = { "(monitor_w*0.65)", "(monitor_h*0.70)" } })
+hl.window_rule({ match = { class = package_apps }, center = true })
+
+-- Cachy-Update chạy trong kitty với class riêng (~/.local/share/applications/arch-update.desktop)
+hl.window_rule({ match = { class = "^(cachy-update)$" }, float = true })
+hl.window_rule({ match = { class = "^(cachy-update)$" }, size = { "(monitor_w*0.55)", "(monitor_h*0.65)" } })
+hl.window_rule({ match = { class = "^(cachy-update)$" }, center = true })
