@@ -164,7 +164,7 @@ Singleton {
             return ["foot", "sh", "-c", root.updateScript]
         if (t === "alacritty")
             return ["alacritty", "-e", "sh", "-c", root.updateScript]
-        return ["kitty", "sh", "-c", root.updateScript]
+        return ["kitty", "--class", "cachy-update", "sh", "-c", root.updateScript]
     }
 
     readonly property bool upgrading: upgrader.running
