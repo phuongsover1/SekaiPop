@@ -69,6 +69,13 @@ import QtQuick
 Scope {
     id: root
 
+    // The chime for a new notification: put a sound file at this path, or none
+    // for silence. A burst of notifications rings once: a running one is left be.
+    Process {
+        id: chime
+        command: ["pw-play", Quickshell.env("HOME") + "/.config/sekaipop/notification-sound.mp3"]
+    }
+
     property bool doNotDisturb: false
 
     // shell.qml binds this to the "notify.quietFullscreen" setting.
@@ -387,6 +394,8 @@ Scope {
         // everything while Edit Desktop is open (it would sit on the board).
         const quiet = EditMode.active || isScreenshotNote(e)
         if (!quiet && (!root.held || e.urgency === 2)) {
+            if (e.urgency > 0)
+                chime.running = true
             if (alertStyle === "popups") {
                 if (!popupsSuppressed)
                     pushPopup(e)
