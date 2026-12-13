@@ -42,3 +42,11 @@ hl.window_rule({ match = { class = package_apps }, center = true })
 hl.window_rule({ match = { class = "^(cachy-update)$" }, float = true })
 hl.window_rule({ match = { class = "^(cachy-update)$" }, size = { "(monitor_w*0.55)", "(monitor_h*0.65)" } })
 hl.window_rule({ match = { class = "^(cachy-update)$" }, center = true })
+
+-- --- Scratchpad: Anki (SUPER+F2) ---
+hl.window_rule({ match = { class = "^([Aa]nki)$" }, float = true })
+hl.window_rule({ match = { class = "^([Aa]nki)$" }, size = { "(monitor_w*0.75)", "(monitor_h*0.80)" } })
+hl.window_rule({ match = { class = "^([Aa]nki)$" }, center = true })
+hl.window_rule({ match = { class = "^([Aa]nki)$" }, workspace = "special:anki_space silent" })
+-- Opening the scratchpad while it is empty starts Anki
+hl.workspace_rule({ workspace = "special:anki_space", on_created_empty = "exec anki" })
