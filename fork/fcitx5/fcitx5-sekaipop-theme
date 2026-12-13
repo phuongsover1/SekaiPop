@@ -1,0 +1,62 @@
+#!/bin/sh
+# Builds the fcitx5 theme "sekaipop" from the colours sekaipop writes for GTK,
+# then tells a running fcitx5 to reload it. Run by fcitx5-sekaipop-theme.path.
+src="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/sekaipop-colors.css"
+dst="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/themes/sekaipop"
+[ -s "$src" ] || exit 0
+
+col() { sed -n "s/^@define-color $1 \(#[0-9a-fA-F]\{6\}\);.*/\1/p" "$src" | head -n 1; }
+bg="$(col popover_bg_color)"; fg="$(col popover_fg_color)"
+accent="$(col accent_bg_color)"; on_accent="$(col accent_fg_color)"
+border="$(col borders)"
+for c in "$bg" "$fg" "$accent" "$on_accent" "$border"; do
+    [ -n "$c" ] || { echo "missing colour in $src" >&2; exit 1; }
+done
+
+mkdir -p "$dst" || exit 1
+
+cat > "$dst/panel.svg" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+<rect x="1" y="1" width="38" height="38" rx="11" fill="$bg" stroke="$border" stroke-width="2"/>
+</svg>
+SVG
+cat > "$dst/highlight.svg" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+<rect width="24" height="24" rx="7" fill="$accent"/>
+</svg>
+SVG
+arrow() { printf '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24"><path d="%s" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>\n' "$2" "$fg" > "$dst/$1.svg"; }
+arrow prev "M10 7 L5 12 L10 17"
+arrow next "M6 7 L11 12 L6 17"
+arrow arrow "M6 7 L11 12 L6 17"
+printf '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="4" fill="%s"/></svg>\n' "$accent" > "$dst/radio.svg"
+
+margin() { printf '\n[%s]\nLeft=%s\nRight=%s\nTop=%s\nBottom=%s\n' "$1" "$2" "$2" "$3" "$3"; }
+{
+    printf '[Metadata]\nName=Sekaipop\nVersion=1\nDescription=Follows the sekaipop colours\nScaleWithDPI=True\n'
+    printf '\n[InputPanel]\nNormalColor=%s\nHighlightCandidateColor=%s\nHighlightColor=%s\nHighlightBackgroundColor=%s\nPageButtonAlignment=Last Candidate\n' "$fg" "$on_accent" "$on_accent" "$accent"
+    margin InputPanel/TextMargin 9 6
+    margin InputPanel/ContentMargin 6 6
+    printf '\n[InputPanel/Background]\nImage=panel.svg\n'
+    margin InputPanel/Background/Margin 13 13
+    printf '\n[InputPanel/Highlight]\nImage=highlight.svg\n'
+    margin InputPanel/Highlight/Margin 9 8
+    printf '\n[InputPanel/PrevPage]\nImage=prev.svg\n'
+    margin InputPanel/PrevPage/ClickMargin 5 4
+    printf '\n[InputPanel/NextPage]\nImage=next.svg\n'
+    margin InputPanel/NextPage/ClickMargin 5 4
+    printf '\n[Menu]\nNormalColor=%s\nHighlightCandidateColor=%s\n' "$fg" "$on_accent"
+    printf '\n[Menu/Background]\nImage=panel.svg\n'
+    margin Menu/Background/Margin 13 13
+    margin Menu/ContentMargin 6 6
+    printf '\n[Menu/Highlight]\nImage=highlight.svg\n'
+    margin Menu/Highlight/Margin 9 8
+    printf '\n[Menu/Separator]\nColor=%s\n' "$border"
+    printf '\n[Menu/CheckBox]\nImage=radio.svg\n\n[Menu/SubMenu]\nImage=arrow.svg\n'
+    margin Menu/TextMargin 9 6
+} > "$dst/theme.conf.tmp" && mv "$dst/theme.conf.tmp" "$dst/theme.conf"
+
+# --auto-start=false: this also runs at login, before Hyprland is ready. Starting
+# fcitx5 from here would leave it running without a Wayland connection.
+busctl --user --auto-start=false call org.fcitx.Fcitx5 /controller \
+    org.fcitx.Fcitx.Controller1 ReloadAddonConfig s classicui >/dev/null 2>&1 || :

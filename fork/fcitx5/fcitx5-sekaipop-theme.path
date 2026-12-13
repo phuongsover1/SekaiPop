@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch the sekaipop colours for fcitx5
+
+[Path]
+PathChanged=%h/.config/gtk-3.0/sekaipop-colors.css
+
+[Install]
+WantedBy=default.target

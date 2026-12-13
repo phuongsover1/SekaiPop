@@ -10,6 +10,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Cheatsheet có thêm mục **Kitty** (phím tab và chia khung).
 - Settings > Desktop có nút **xóa cursor đã import**.
 - Trình chọn wallpaper có nút **Move to trash** (hoặc phím `Delete`, bấm hai lần): đưa ảnh/video trong thư mục vào thùng rác.
+- Theme **fcitx5** đổi màu theo wallpaper (xem bước 5).
 - Nút **power profile** trên bar: chuột trái chuyển tiến, **chuột phải chuyển lùi**.
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
@@ -61,7 +62,24 @@ nano ~/.config/sekaipop/alphacoders.key
 
 Giới hạn của key cá nhân: 30 request/phút, 500/ngày.
 
-## 5. Tự động gộp update của SekaiPop gốc vào fork
+## 5. Theme fcitx5 theo màu wallpaper
+
+Bỏ qua nếu không dùng fcitx5. Cần clone fork trước (lệnh `git clone` ở bước 6).
+
+```sh
+mkdir -p ~/.local/bin ~/.config/systemd/user ~/.config/fcitx5/conf
+cp ~/SekaiPop-fork/fork/fcitx5/fcitx5-sekaipop-theme ~/.local/bin/
+cp ~/SekaiPop-fork/fork/fcitx5/fcitx5-sekaipop-theme.path ~/SekaiPop-fork/fork/fcitx5/fcitx5-sekaipop-theme.service ~/.config/systemd/user/
+cp -i ~/SekaiPop-fork/fork/fcitx5/classicui.conf ~/.config/fcitx5/conf/
+systemctl --user daemon-reload
+systemctl --user enable --now fcitx5-sekaipop-theme.path fcitx5-sekaipop-theme.service
+```
+
+Script đọc màu trong `~/.config/gtk-3.0/sekaipop-colors.css` rồi tạo theme `sekaipop` trong `~/.local/share/fcitx5/themes/`. Đổi wallpaper hay theme thì fcitx5 tự đổi theo.
+
+Việc khởi động fcitx5 và biến môi trường nằm trong `~/.config/hypr/custom/` (`execs.lua`, `env.lua`), được khôi phục ở bước 3.
+
+## 6. Tự động gộp update của SekaiPop gốc vào fork
 
 Đăng nhập GitHub (chọn HTTPS) và đặt tên, email cho các commit gộp:
 
@@ -90,7 +108,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now sekaipop-fork-sync.timer
 ```
 
-## 6. Kiểm tra
+## 7. Kiểm tra
 
 ```sh
 systemctl --user start sekaipop-fork-sync.service

@@ -1,0 +1,9 @@
+[Unit]
+Description=Rebuild the fcitx5 theme from the sekaipop colours
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/fcitx5-sekaipop-theme
+
+[Install]
+WantedBy=default.target
