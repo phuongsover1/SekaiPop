@@ -4,3 +4,8 @@
 hl.on("hyprland.start", function()
     hl.exec_cmd("kitty --class kitty-scratch")
 end)
+
+-- Input method (Unikey, Mozc)
+hl.on("hyprland.start", function()
+    hl.exec_cmd("fcitx5 -d --replace")
+end)

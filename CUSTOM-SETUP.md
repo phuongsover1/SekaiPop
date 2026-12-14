@@ -77,7 +77,7 @@ systemctl --user enable --now fcitx5-sekaipop-theme.path fcitx5-sekaipop-theme.s
 
 Script đọc màu trong `~/.config/gtk-3.0/sekaipop-colors.css` rồi tạo theme `sekaipop` trong `~/.local/share/fcitx5/themes/`. Đổi wallpaper hay theme thì fcitx5 tự đổi theo.
 
-Việc khởi động fcitx5 và biến môi trường nằm trong `~/.config/hypr/custom/` (`execs.lua`, `env.lua`), được khôi phục ở bước 3.
+Việc khởi động fcitx5 và biến môi trường nằm sẵn trong `hypr/custom/` của fork (`execs.lua`, `env.lua`). Máy đã có `~/.config/hypr/custom/` thì file cũ được giữ, hãy chép các dòng fcitx5 sang.
 
 ## 6. Tự động gộp update của SekaiPop gốc vào fork
 
