@@ -4,6 +4,73 @@ The detailed notes written while SekaiPop was built: what each change touched, w
 and what was only read through, and how to check it. The short release notes are in
 `sekaipop/CHANGELOG.md`.
 
+## Unreleased — Calendar card: the disc size (PR #187, taken over from Anurag-J2004)
+
+**Run, not seen on screen.** `bash sekaipop/tests/run-all.sh`: all pass. No Quickshell was started on this checkout, so the disc, the three-way size key and the Settings choice have not been looked at yet.
+
+Anurag's PR added the disc with an always-visible corner key that stepped full → 2 x 2 → disc. The review asked for changes, and they handed the branch over; these are the changes on top of his commits:
+- The corner key is gone. `editMode/SizeKey.qml` says size keys only show in Edit Desktop, and every other card keeps to that. The disc is reached the same three ways as the other sizes: the Edit Desktop size key (now a three-step cycle with a DISC label), Settings > Desktop (a Disc option), and `ipc call calendarcard size disc`.
+- `CalendarCardService.setSize` takes `disc` and compares `size` and `tiny` together. Before, `size 2x2` on a disc returned early (the size was already "2x2") and left the disc showing, and Settings, which read `size`, showed "2 x 2" while it was one. `face` gives the one name; `setTiny` and the widget's `cycleSize` are gone, `toggleSize` is the cycle.
+- `PresetWidgets.qml`: `before: { tiny: false }`, so a preset saved before the disc existed is not worn as one. The stand-in calendar services in `preset-widgets-test` and `preset-frames-test` save `tiny` as the real one now does, and `registry_unit.js` checks that a 2 x 2 preset from before the disc takes the card off the disc.
+- `disc_size_test.js` read the card through `lib/themetext`, which turns every `mt.` into `Theme.`, then asserted no `Theme.` was there, so it could never pass; it reads the raw file now, runs `setSize` / `toggleSize` for real, and no longer asserts on #188's Google Calendar state. The doc pointed at `tests/calendar-card-test/`; the file is in `tests/calendar-test/`.
+- Comments that still said two sizes (the service, the ipc, the widget header) say three.
+## Unreleased — Air quality in the weather popup and card (PR #186, by Anurag-J2004)
+
+**Not checked on a live shell.** No Quickshell was started: the tab, the card's air key, the
+Settings switch and the "No reading" state have not been seen on screen. What was run:
+`tests/aqi-test/aqi_math_test.js` and the new `aqi_wiring_test.js` in node, and the whole suite
+(`bash sekaipop/tests/run-all.sh`).
+
+Anurag-J2004's PR #186 brought the feature (AqiPanel.qml, AqiMath.js, the tab, the card's air
+key, the place override, docs/AIR-QUALITY.md); it was closed after review and taken over here,
+with these fixes on top:
+- `services/WeatherSource.qml`: `airOverride` was built from `SettingsService.get` into a new
+  object, so it re-ran at every save of any option (SettingsService replaces its whole `values`
+  object on each save), and `onAirOverrideChanged` blanked the air and asked Open-Meteo again
+  400 ms later. It reads two string properties now, which only signal on a real change.
+- `weather.air` (on by default): off, `fetchAir()` asks nothing, a running request is stopped
+  (and not reported as a failure), the popup's tabs and the card's air key are hidden, and the
+  Settings fields for the place go with them. Desktop presets keep it, like `weather.location`.
+- `modules/common/functions/AqiMath.js`: a missing value or sub-index was read as 0, so an
+  answer with no index showed "AQI 0, Good, air is clean". Missing is null now, with `NONE`
+  ("No reading", grey, index -1) as its level, `aqiText()` and each pollutant's
+  `valueText` / `subText` showing a dash; the panel and the card show those texts and hide the
+  scale's marker with no index.
+- The CHANGELOG line moved to the top of Unreleased (it had also eaten the blank line before
+  `## 1.0.0`). The `mt` declared inside `AqiPanel.qml`'s `TileLabel` stays: an inline component
+  can't see the file's ids, and the other inline components in the shell declare theirs the same
+  way. "Sensitive" stays short (docs/AIR-QUALITY.md, "The levels").
+## Unreleased — Google Calendar, from PR #188, with its review fixed
+
+**Run, not seen on screen; gcalcli never run.** Taken over from Anurag-J2004's PR #188 (closed by its author, who asked for it to be finished); their commits are kept. `bash sekaipop/tests/run-all.sh`: everything passes. No live Quickshell and no Google account: the error mapping is tested on fixture tracebacks written from gcalcli 4.5.1's source, not on gcalcli's real output.
+
+What the review found and what changed:
+- `google_wiring_test.js` asserted "no `Theme.`" on files read through `themetext`, which turns every `mt.` into `Theme.`: it could never pass. Those two checks read the raw files.
+- Any setting saved anywhere re-ran gcalcli: `calendars` was a list rebuilt from `SettingsService.get()`, and `change()` replaces the whole `values` object on every save, so the list "changed" each time. The service watches `calendarsText`, the raw string, and derives the list from it.
+- The card's Google rows had Done, Edit and Delete. Done and Delete did nothing (`find("g:…")` is null) and Edit opened an empty new-entry form, so saving made a duplicate. `CalendarEventCard` shows a read-only line instead of the buttons on a `google: true` entry, and `toggleDone`, `deleteEvent` and the Edit handler ignore one.
+- A failure showed "Traceback (most recent call last):", the first line of gcalcli's Python traceback. `CalendarMath.gcalError()` takes the last line that isn't the stack, drops the exception's module path, and turns the usual causes into what to do: an expired or revoked sign-in, no sign-in, offline. A new `__GCAL_TIMEOUT__` mark says when gcalcli didn't answer in 60 s (`timeout` in the script; gcalcli's HTTP layer waits about a minute per try).
+- The kept copy (`google-agenda.tsv`, private titles) was written with the default umask and outlived the switch. The script runs under `umask 077` and has `clear`, which the service runs when it is switched off (and after a fetch that finishes once it is off).
+- "Synced 14:05" had no date. The stamp is `# synced YYYY-MM-DD HH:MM` now, and `syncLabel()` adds the day when it isn't today; a copy kept before reads as its time alone.
+- Calendar names go as `--calendar=NAME`, so `-x` is a name.
+- With Google off the popup still gains an Events section from the card's own entries. Kept (it's useful, and asks nothing of Google), and said in the CHANGELOG and the doc.
+- `google-agenda-state.sh` is executable like the other state scripts; an indentation slip and a comment in `CalendarPopup.qml`.
+
+To check by hand: switch it on without `gcalcli init` and read "Not signed in: run gcalcli init" in the popup; open a Google row on the card and see no buttons; change an unrelated setting (a theme slider) and see no "Syncing…"; switch it off and see `~/.local/state/sekaipop/google-agenda.tsv` gone.
+## Unreleased — Battery popup: Bluetooth devices (taking over PR #185)
+
+**Run, not seen on screen.** `tests/battery-bt-test/bt_devices_test.js` (new) and the whole suite pass. The list script was run for real against a stand-in `bluetoothctl` (paired, connected, `info` with and without a battery, a name holding `|`). Nothing was run on a live Quickshell: the screen was not available, so the panel's look and its height animation are read, not seen.
+
+Anurag-J2004's PR added a Devices list to the battery popup, read through `Quickshell.Bluetooth`. Its review asked for one source, correct icons, a level for devices BlueZ can't read, and a list that doesn't jump. What changed on top of it:
+- **One data source.** The popup reads `QuickSource.bluetoothDevices`, the Quick Panel Bluetooth dialog's own list, handed over by `Bar.qml` (`bluetoothSource: win.quickPanel.source`; `quickState` is one instance for the whole shell). `Quickshell.Bluetooth` is no longer imported. Unifying cost little: the list already ran `bluetoothctl info` per connected device for the battery, and the icon comes from that same output. The line format is now `mac|connected|battery|icon|name`.
+- **Refresh while open.** `bluetoothLiveRefresh` also runs while `bluetoothBatteryWatchers > 0`; each popup counts itself in on open and out on close or destruction (a count, since every bar has its own popup).
+- **Icons** by BlueZ class (`BtDevices.iconFor`): the first version looked for "gamepad"/"joystick", which BlueZ never reports (`input-gaming`), and had no speaker or tablet.
+- **UPower fallback** (`upowerLevel`): by address in the native path, then by model = name; never the laptop battery.
+- **Reopening.** The first version cleared a manual close on every count change, so a device leaving reopened the list. Now only a new address does (`arrived`).
+- **Height animation** on the panel (an Item clipping the Column, `Behavior on height`) instead of `visible` flipping in one frame.
+- The *Bluetooth is off* text was dropped: `QuickSource.bluetoothOn` is only read while the Quick Panel is up, so it could be stale here.
+- `#e0575b` kept as the low colour, now `root.lowTone`: it is what the bar's battery and the Bluetooth dialog use (24 places), and there is no theme token for it.
+- Docs: `docs/BATTERY-BT-DEVICES.md`, the popup's header comment, CHANGELOG (the blank line before `## 1.0.0` restored).
+
 ## Unreleased — Tests: the whole suite passes on `main` again
 
 **Run, not seen on screen.** `bash sekaipop/tests/run-all.sh` (new) on `main` before this (d4de2f3): 112 pass, 10 fail, and the run changed two tracked files (the analyzer test's `.pyc`s); `analyzer-test/run-tests.sh` also failed now and then. After: all 122 pass, nothing changed in the checkout. The same in the time zones Pacific/Kiritimati, America/Los_Angeles, Asia/Kolkata and Europe/Berlin, in the C locale and in German (that last one found the plugin bug below), and four analyzer runs at once all pass. For each failure, `git log -S` / `git log -L` on the lines it reads said whether the code had changed on purpose. Nothing was run on a live Quickshell: the one QML change adds a `WheelScroll`, as every other list has, and `qmllint` gives the same result on it as on `main`.

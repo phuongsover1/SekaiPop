@@ -157,8 +157,19 @@ Singleton {
         // ===== Weather =====
         "weather.location": "",         // "" = a guess from your IP; else a city name ("Paris", "Springfield, Illinois") or lat,lon
         "weather.view": "days",         // the popup's second row: days | hourly
+        "weather.air": true,            // fetch the air quality with the weather (the popup's tab, the card's air key); off = no request
+        // Air quality (fetched with the weather by WeatherSource.qml) is read for the place the weather found. These two are an
+        // OPTIONAL override, as text so a text field can hold it: plain degrees, latitude -90..90 (north +)
+        // and longitude -180..180 (east +; New York is -74.01). Both or none; "" = the weather's place.
+        "aqi.latitude": "",
+        "aqi.longitude": "",
         // Stars stuck on days in the calendar popup: "2026-10-09:2,..." (date : attribute colour 1-5).
         "calendar.marks": "",
+        // Google Calendar (services/GoogleCalendarService.qml, through gcalcli; docs/GOOGLE-CALENDAR.md).
+        // Off until switched on: nothing runs and nothing is shown while it is off.
+        "google.enabled": false,
+        "google.calendars": "",         // calendar names, separated by commas; "" = all of them
+        "google.gcalcliPath": "",       // "" = `gcalcli` from the PATH; else the full path to it
         // ===== Desktop =====
         // Desktop Focus Mode (services/FocusService.qml): the desktop widgets go away while
         // applications are on the workspace, and what they were doing pauses.
