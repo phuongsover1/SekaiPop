@@ -12,6 +12,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Trình chọn wallpaper có nút **Move to trash** (hoặc phím `Delete`, bấm hai lần): đưa ảnh/video trong thư mục vào thùng rác.
 - Theme **fcitx5** đổi màu theo wallpaper (xem bước 5).
 - Nút **power profile** trên bar: chuột trái chuyển tiến, **chuột phải chuyển lùi**.
+- Settings > Desktop có mục **Spotify theme**: chọn theme cho app Spotify (qua Spicetify, xem bước 5c).
 - **Skwd-wall** (`Super + W`) chọn wallpaper/video, SekaiPop chỉ lấy màu Matugen từ đó (xem bước 5b).
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
@@ -102,6 +103,20 @@ qs -c sekaipop ipc call options set wallpaper.enabled false
 ```
 
 Widget của SekaiPop chỉ hiện khi workspace không có cửa sổ (Focus Mode), đó là thiết kế của SekaiPop.
+
+## 5c. Theme cho Spotify (Spicetify)
+
+Bỏ qua nếu không dùng Spotify bản desktop. Mở **Settings > Desktop > Spotify theme** rồi chọn một theme; nếu Spotify đang mở thì khởi động lại nó để thấy thay đổi. Theme lấy từ github.com/spicetify/spicetify-themes, cần mạng ở lần mở đầu tiên.
+
+Cần cài Spicetify:
+
+```sh
+paru -S spicetify-cli
+```
+
+Spicetify phải ghi được vào thư mục của Spotify. Nếu trang Settings báo không ghi được, chạy đúng lệnh `sudo chmod a+wr -R <thư mục Spotify>` mà nó hiện (shell không tự xin quyền root).
+
+Chạy từ dòng lệnh: `qs -c sekaipop ipc call spotifytheme status` (hoặc `set <theme> [scheme]`, `revert` để trả Spotify về như ban đầu).
 
 ## 6. Tự động gộp update của SekaiPop gốc vào fork
 

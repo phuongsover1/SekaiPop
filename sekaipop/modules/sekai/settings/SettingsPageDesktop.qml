@@ -9,7 +9,10 @@ SettingsPage {
     id: page
 
     readonly property var src: host ? host.source : null
-    onVisibleChanged: if (visible) AppThemeService.refreshStatus()
+    onVisibleChanged: if (visible) {
+        AppThemeService.refreshStatus()
+        SpotifyThemeService.open()
+    }
 
     // The lockscreen wallpaper's name (no folder, no extension), for its tile.
     readonly property string lockName: {
@@ -1063,6 +1066,76 @@ SettingsPage {
                     onActivated: AppThemeService.revert(appRow.modelData.id)
                 }
             }
+        }
+    }
+
+    SectionCard {
+        title: "Spotify theme"
+        icon: "music_note"
+
+        id: spotifyCard
+        readonly property var shown: SpotifyThemeService.themeById(SpotifyThemeService.currentTheme)
+
+        Text {
+            width: page.fullWidth
+            wrapMode: Text.WordWrap
+            font.family: Theme.fontFamily
+            font.pixelSize: 15
+            color: Theme.pInkSub
+            text: !SpotifyThemeService.known ? "Looking..."
+                : !SpotifyThemeService.spicetify ? "Needs Spicetify: install spicetify-cli (AUR: spicetify-cli), then reopen this page."
+                : SpotifyThemeService.spotifyDir === "" ? "Spotify was not found."
+                : !SpotifyThemeService.writable ? "Spicetify needs to write to Spotify's folder. Run once in a terminal:  " + SpotifyThemeService.fixCommand
+                : SpotifyThemeService.fetching ? "Getting the themes..."
+                : SpotifyThemeService.themes.length === 0 ? "No themes yet (needs the network once)."
+                : SpotifyThemeService.note !== "" ? SpotifyThemeService.note
+                : "Pick a theme. If Spotify is open, restart it to see the change."
+        }
+
+        Flow {
+            width: page.fullWidth
+            spacing: 16
+            visible: SpotifyThemeService.themes.length > 0
+
+            Repeater {
+                model: SpotifyThemeService.themes
+
+                delegate: SpotifyThemeTile {
+                    required property var modelData
+                    name: modelData.id
+                    preview: modelData.preview
+                    selected: SpotifyThemeService.currentTheme === modelData.id
+                    busy: SpotifyThemeService.applying === modelData.id
+                    enabled: SpotifyThemeService.ready && !SpotifyThemeService.busy
+                    onClicked: SpotifyThemeService.apply(modelData.id)
+                }
+            }
+        }
+
+        SettingChoice {
+            width: page.fullWidth
+            visible: SpotifyThemeService.ready && spotifyCard.shown !== null && spotifyCard.shown.schemes.length > 1
+            label: "Colours"
+            sublabel: SpotifyThemeService.currentTheme
+            options: spotifyCard.shown ? spotifyCard.shown.schemes.map(n => ({ id: n, label: n })) : []
+            current: SpotifyThemeService.currentScheme
+            onPicked: id => { if (!SpotifyThemeService.busy) SpotifyThemeService.setScheme(id) }
+        }
+
+        SettingAction {
+            icon: "cloud_download"
+            label: "Update themes"
+            detail: "Get the newest from spicetify-themes"
+            busy: SpotifyThemeService.fetching
+            onActivated: SpotifyThemeService.update()
+        }
+
+        SettingAction {
+            visible: SpotifyThemeService.spicetify && SpotifyThemeService.currentTheme !== ""
+            icon: "undo"
+            label: "Restore Spotify"
+            detail: "Take the theme off"
+            onActivated: SpotifyThemeService.revert()
         }
     }
 
