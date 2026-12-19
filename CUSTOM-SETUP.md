@@ -12,6 +12,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Trình chọn wallpaper có nút **Move to trash** (hoặc phím `Delete`, bấm hai lần): đưa ảnh/video trong thư mục vào thùng rác.
 - Theme **fcitx5** đổi màu theo wallpaper (xem bước 5).
 - Nút **power profile** trên bar: chuột trái chuyển tiến, **chuột phải chuyển lùi**.
+- **Skwd-wall** (`Super + W`) chọn wallpaper/video, SekaiPop chỉ lấy màu Matugen từ đó (xem bước 5b).
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 
@@ -78,6 +79,29 @@ systemctl --user enable --now fcitx5-sekaipop-theme.path fcitx5-sekaipop-theme.s
 Script đọc màu trong `~/.config/gtk-3.0/sekaipop-colors.css` rồi tạo theme `sekaipop` trong `~/.local/share/fcitx5/themes/`. Đổi wallpaper hay theme thì fcitx5 tự đổi theo.
 
 Việc khởi động fcitx5 và biến môi trường nằm sẵn trong `hypr/custom/` của fork (`execs.lua`, `env.lua`). Máy đã có `~/.config/hypr/custom/` thì file cũ được giữ, hãy chép các dòng fcitx5 sang.
+
+## 5b. Skwd-wall làm bộ chọn wallpaper, SekaiPop chỉ đổi màu
+
+Bỏ qua nếu không dùng Skwd-wall. Cần `skwd-wall-v2` (AUR) và `skwd-walld` đang chạy. `Super + W` mở Skwd-wall (thay phím mở trình duyệt mặc định), đã nằm sẵn trong `hypr/custom/keybinds.lua`. Quy tắc `order` trong `hypr/custom/rules.lua` giữ video của Skwd-wall nằm dưới widget của SekaiPop.
+
+Cầu nối gửi wallpaper vừa chọn trong Skwd-wall sang SekaiPop để SekaiPop chạy Matugen:
+
+```sh
+mkdir -p ~/.local/bin ~/.config/systemd/user
+cp ~/SekaiPop-fork/fork/skwd-wall/skwd-sekaipop-bridge ~/.local/bin/
+cp ~/SekaiPop-fork/fork/skwd-wall/skwd-sekaipop-bridge.service ~/.config/systemd/user/
+chmod +x ~/.local/bin/skwd-sekaipop-bridge
+systemctl --user daemon-reload
+systemctl --user enable --now skwd-sekaipop-bridge.service
+```
+
+Tắt wallpaper của SekaiPop để nó không che video, rồi chọn theme **Wallpaper (matugen)** trong Settings:
+
+```sh
+qs -c sekaipop ipc call options set wallpaper.enabled false
+```
+
+Widget của SekaiPop chỉ hiện khi workspace không có cửa sổ (Focus Mode), đó là thiết kế của SekaiPop.
 
 ## 6. Tự động gộp update của SekaiPop gốc vào fork
 

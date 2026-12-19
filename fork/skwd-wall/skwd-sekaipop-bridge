@@ -1,0 +1,17 @@
+#!/bin/sh
+# Forward wallpapers applied with Skwd-wall to SekaiPop so its matugen theme follows.
+# Skwd-wall events carry no path, so read the current one from `skwd-helm history`.
+sync() {
+    img=$(skwd-helm history --json 2>/dev/null | python3 -c '
+import json, sys
+d = json.load(sys.stdin)["outputs"]
+v = d.get("eDP-1") or next(iter(d.values()))
+print(v["entries"][v["pos"]]["path"])') || return
+    [ -n "$img" ] && [ -f "$img" ] || return
+    [ "$img" = "$(cat "${XDG_RUNTIME_DIR:-/tmp}/skwd-sekaipop.last" 2>/dev/null)" ] && return
+    printf '%s' "$img" > "${XDG_RUNTIME_DIR:-/tmp}/skwd-sekaipop.last"
+    qs -c sekaipop ipc call wallpaper set "$img"
+}
+skwd-helm watch | while read -r line; do
+    case "$line" in *skwd.wall.apply_result*'"ok":true'*) sync ;; esac
+done

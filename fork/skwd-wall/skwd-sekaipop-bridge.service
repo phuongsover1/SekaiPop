@@ -1,0 +1,11 @@
+[Unit]
+Description=Forward Skwd-wall wallpapers to SekaiPop (matugen)
+After=skwd-walld.service
+
+[Service]
+ExecStart=%h/.local/bin/skwd-sekaipop-bridge
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

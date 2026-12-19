@@ -56,3 +56,6 @@ local xdm = "^(xdm-app(-AppMain)?)$"
 hl.window_rule({ match = { class = xdm }, float = true })
 hl.window_rule({ match = { class = xdm }, center = true })
 hl.window_rule({ match = { class = xdm, title = "^(Xtreme Download Manager)$" }, size = { "(monitor_w*0.55)", "(monitor_h*0.65)" } })
+
+-- Skwd-wall video wallpaper always below SekaiPop's desktop widgets (same Background layer)
+hl.layer_rule({ name = "skwd-wall-below-widgets", match = { namespace = "^skwd-wall-vk$" }, order = 10 })
