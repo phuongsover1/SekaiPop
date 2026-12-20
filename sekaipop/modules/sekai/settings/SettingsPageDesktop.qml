@@ -560,6 +560,14 @@ SettingsPage {
             onPicked: id => Visualizer2Service.setStyle(id)
         }
 
+        SettingToggle {
+            icon: "autorenew"
+            label: "Visualizer 2: spin the ring"
+            detail: Visualizer2Service.spin ? "Turns slowly clockwise while music plays" : "Stays still"
+            checked: Visualizer2Service.spin
+            onToggled: Visualizer2Service.setSpin(!Visualizer2Service.spin)
+        }
+
         SettingChoice {
             label: "Visualizer 2 colors"
             current: String(Visualizer2Service.colorMode)

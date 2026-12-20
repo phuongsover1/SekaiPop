@@ -1191,6 +1191,7 @@ ShellRoot {
         // ring <-> square
         function shape(name: string): void { Visualizer2Service.setStyle(name) }
         function toggleShape(): void { Visualizer2Service.toggleShape() }
+        function spin(on: bool): void { Visualizer2Service.setSpin(on) }
         function colors(mode: int): void { Visualizer2Service.setColorMode(mode) }
         function sensitivity(value: real): void { Visualizer2Service.setSensitivity(value) }
         function resetPosition(): void {

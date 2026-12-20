@@ -57,6 +57,9 @@ Singleton {
     // Colours of the keycaps (and, for the end4 styles, of the shapes): 0 the album cover's own colours (the Sekai pattern
     // while a track has no art), 1 the five card attributes (Cool, Cute, Happy,
     // Mysterious, Pure), 2 the theme's own two accents.
+    // The ring (round style) turns slowly clockwise while music plays.
+    property bool spin: true
+
     property int colorMode: 0
     readonly property int colorModeCount: 3
     // 0 S, 1 M, 2 L, 3 XL. See Visualizer2Widget.qml.
@@ -116,6 +119,11 @@ Singleton {
 
     function setShown(value) {
         root.shown = value
+        root.persist()
+    }
+
+    function setSpin(value) {
+        root.spin = value === true
         root.persist()
     }
 
@@ -224,6 +232,7 @@ Singleton {
             bandX: root.bandX,
             vertical: root.vertical,
             pillStyle: root.pillStyle,
+            spin: root.spin,
             colors: root.colorMode,
             size: root.sizeIndex,
             sensitivity: root.sensitivity,
@@ -256,6 +265,7 @@ Singleton {
             if (typeof s.bandX === "number")
                 root.bandX = s.bandX
             root.vertical = s.vertical === true
+            root.spin = s.spin !== false
             if (s.pillStyle === "none" || s.pillStyle === "dots" || s.pillStyle === "wave")
                 root.pillStyle = s.pillStyle
             if (typeof s.colors === "number")

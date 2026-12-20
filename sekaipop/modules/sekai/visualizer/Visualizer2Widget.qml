@@ -206,6 +206,16 @@ PanelWindow {
 
     readonly property bool live: win.want || win.reveal > 0.001
 
+    // The round ring turns slowly clockwise while the music plays: 8 degrees a second, eased
+    // in and out by the engine's playback fade, so it glides to a stop when the music does.
+    // Only the "ring" look (the square one stays upright); off with Settings -> Desktop.
+    readonly property bool spinning: win.style === "ring" && Visualizer2Service.spin
+    property real spinAngle: 0
+    FrameAnimation {
+        running: win.spinning && win.live && !EditMode.active && pcEngine.fade > 0.001
+        onTriggered: win.spinAngle = (win.spinAngle + frameTime * 8 * pcEngine.fade) % 360
+    }
+
     // This window maps later than the other widgets (it needs music), and on the shared Background
     // layer the newest one is in front. When it maps, ask for a restack: it goes back down first,
     // the other widgets after it, so it ends up behind them (see WallpaperService.restackWidgets).
@@ -881,7 +891,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         width: win.vertical ? card.height : card.width
                         height: win.vertical ? card.width : card.height
-                        rotation: win.vertical ? (card.leftSide ? 90 : -90) : 0
+                        rotation: win.vertical ? (card.leftSide ? 90 : -90) : (win.spinning ? win.spinAngle : 0)
 
                         Item {
                             id: flip
