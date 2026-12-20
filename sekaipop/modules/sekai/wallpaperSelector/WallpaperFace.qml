@@ -1330,6 +1330,11 @@ Item {
         visible: opacity > 0.01
         enabled: face.carousel && !face.viewing
 
+        saveable: face.onSite && wheelView.shownIndex >= 0 && wheelView.shownIndex < face.matched.length
+                  && !!face.matched[wheelView.shownIndex].wh && !face.matched[wheelView.shownIndex].wh.placeholder
+        saving: saveable && face.online.fetching === face.matched[wheelView.shownIndex].wh.id
+        saveProgress: saving ? face.online.progress : -1
+        onSaveRequested: face.online.fetch(face.matched[wheelView.shownIndex].wh, null)
         onOpened: index => face.showIndex(index)
         onSetDesktopRequested: (path, all) => face.setFromWheel("desktop", all)
         onSetLockRequested: (path, all) => face.setFromWheel("lock", all)

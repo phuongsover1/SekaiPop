@@ -68,6 +68,13 @@ Item {
     // Only reacts to the mouse / wheel while it is the thing on show.
     property bool active: true
 
+    // Wallhaven / Alpha Coders: the picture in front can be saved to the folder without
+    // being set. `saving`: it is downloading (`saveProgress` 0..1).
+    property bool saveable: false
+    property bool saving: false
+    property real saveProgress: -1
+    signal saveRequested()
+
     signal opened(int index)
     signal setDesktopRequested(string path, bool all)
     signal setLockRequested(string path, bool all)
@@ -996,7 +1003,7 @@ Item {
             spacing: 22
 
             WallpaperActionKey {
-                capW: 320
+                capW: root.saveable ? 250 : 320
                 capH: 64
                 icon: "desktop_windows"
                 label: "Set as Desktop"
@@ -1005,12 +1012,25 @@ Item {
             }
 
             WallpaperActionKey {
-                capW: 320
+                capW: root.saveable ? 250 : 320
                 capH: 64
                 icon: "lock"
                 label: "Set as Lockscreen"
                 done: root.justSet === "lock"
                 onClicked: all => root.setLockRequested(root.shownPath, all)
+            }
+
+            WallpaperActionKey {
+                visible: root.saveable
+                capW: 220
+                capH: 64
+                icon: "download"
+                label: root.saving ? "Saving\u2026" : "Download"
+                doneLabel: "Saved"
+                done: root.shownPath !== ""
+                available: !root.saving && root.shownPath === ""
+                progress: root.saving ? root.saveProgress : -1
+                onClicked: root.saveRequested()
             }
         }
 
