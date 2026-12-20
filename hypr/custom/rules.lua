@@ -58,8 +58,9 @@ hl.window_rule({ match = { class = "^([Aa]nki)$" }, float = true })
 hl.window_rule({ match = { class = "^([Aa]nki)$" }, size = { "(monitor_w*0.75)", "(monitor_h*0.80)" } })
 hl.window_rule({ match = { class = "^([Aa]nki)$" }, center = true })
 hl.window_rule({ match = { class = "^([Aa]nki)$" }, workspace = "special:anki_space silent" })
--- Opening the scratchpad while it is empty starts Anki
-hl.workspace_rule({ workspace = "special:anki_space", on_created_empty = "exec anki" })
+-- Opening the scratchpad while it is empty starts Anki.
+-- QT_IM_MODULES=fcitx: the DBus plugin reconnects when fcitx5 restarts (the "wayland" one doesn't)
+hl.workspace_rule({ workspace = "special:anki_space", on_created_empty = "exec env QT_IM_MODULES=fcitx QT_IM_MODULE=fcitx anki" })
 
 -- --- XDM: mọi cửa sổ float ở giữa, riêng cửa sổ chính có kích thước cố định ---
 local xdm = "^(xdm-app(-AppMain)?)$"
