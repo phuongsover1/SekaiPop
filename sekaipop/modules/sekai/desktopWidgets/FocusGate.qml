@@ -52,7 +52,7 @@ QtObject {
 
     property bool gone: false
     readonly property bool canUnload: gate.unloads && FocusService.unloadHidden
-        && !(gate.widgetId === "visualizer" && FocusService.visualizerKeepsListening)
+        && !((gate.widgetId === "visualizer" || gate.widgetId === "visualizer2") && FocusService.visualizerKeepsListening)
 
     readonly property bool hidden: FocusService.hiddenOn(gate.screenName)
 

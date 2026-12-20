@@ -843,6 +843,7 @@ ShellRoot {
     property bool todoResetRequested: false
     property bool clockResetRequested: false
     property bool visualizerResetRequested: false
+    property bool visualizer2ResetRequested: false
     property bool userCardResetRequested: false
     property bool weatherCardResetRequested: false
     property bool calendarCardResetRequested: false
@@ -900,6 +901,20 @@ ShellRoot {
         id: visualizerWidgetLoader
         active: shellRoot.woke(7) && shellRoot.widgetsAllowed && ((VisualizerService.loaded && VisualizerService.shown && !visualizerGate.gone) || EditMode.active || shellRoot.visualizerResetRequested)
         VisualizerWidget {}
+    }
+
+    // The second visualizer (services/Visualizer2Service.qml): its own state, place and look.
+    FocusGate {
+        id: visualizer2Gate
+        widgetId: "visualizer2"
+        unloads: true
+        screenName: EditMode.homeScreen(Visualizer2Service.screenName)
+    }
+
+    LazyLoader {
+        id: visualizer2WidgetLoader
+        active: shellRoot.woke(7) && shellRoot.widgetsAllowed && ((Visualizer2Service.loaded && Visualizer2Service.shown && !visualizer2Gate.gone) || EditMode.active || shellRoot.visualizer2ResetRequested)
+        Visualizer2Widget {}
     }
 
     FocusGate {
@@ -1160,6 +1175,28 @@ ShellRoot {
             if (clockWidgetLoader.item) clockWidgetLoader.item.resetPosition()
             WidgetClones.clearAll("clock")
             shellRoot.clockResetRequested = false
+        }
+    }
+
+    IpcHandler {
+        target: "visualizer2"
+        function toggle(): void { Visualizer2Service.setShown(!Visualizer2Service.shown) }
+        function show(): void { Visualizer2Service.setShown(true) }
+        function hide(): void { Visualizer2Service.setShown(false) }
+        function nextSize(): void { Visualizer2Service.cycleSize() }
+        function setSize(index: int): void { Visualizer2Service.setSize(index) }
+        // ring | square | bars | aurora | dots | mirror | tide | ribbons | scope | pulse
+        function style(name: string): void { Visualizer2Service.setStyle(name) }
+        function nextStyle(): void { Visualizer2Service.cycleStyle() }
+        // ring <-> square
+        function shape(name: string): void { Visualizer2Service.setStyle(name) }
+        function toggleShape(): void { Visualizer2Service.toggleShape() }
+        function colors(mode: int): void { Visualizer2Service.setColorMode(mode) }
+        function sensitivity(value: real): void { Visualizer2Service.setSensitivity(value) }
+        function resetPosition(): void {
+            shellRoot.visualizer2ResetRequested = true
+            if (visualizer2WidgetLoader.item) visualizer2WidgetLoader.item.resetPosition()
+            shellRoot.visualizer2ResetRequested = false
         }
     }
 

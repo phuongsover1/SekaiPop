@@ -182,6 +182,7 @@ Singleton {
         { id: "todo", title: "To-Do", icon: "checklist" },
         { id: "notes", title: "Sticky Notes", icon: "sticky_note_2" },
         { id: "visualizer", title: "Visualizer", icon: "graphic_eq" },
+        { id: "visualizer2", title: "Visualizer 2", icon: "radio_button_checked" },
         // Not one widget but a way to make them: it is never "on the desktop", so a click
         // always adds another frame, an EMPTY one that is on the desktop at once (nothing
         // is asked first; files are dropped on it, see ImageWidget.qml). Each picture on
@@ -358,6 +359,8 @@ Singleton {
             return NotesService.active
         if (id === "visualizer")
             return VisualizerService.shown
+        if (id === "visualizer2")
+            return Visualizer2Service.shown
         if (id === "image")
             return ImageService.shown
         if (id.indexOf("image:") === 0)
@@ -390,6 +393,8 @@ Singleton {
             return root.homeScreen(LyricsService.screenName) === root.screenName
         if (id === "visualizer")
             return root.homeScreen(VisualizerService.screenName) === root.screenName
+        if (id === "visualizer2")
+            return root.homeScreen(Visualizer2Service.screenName) === root.screenName
         // The shelf's Image tile is a button, not a widget: it is never "placed".
         if (id === "image")
             return false
@@ -468,6 +473,15 @@ Singleton {
                 VisualizerService.screenName = here
             }
             VisualizerService.setShown(true)
+        } else if (id === "visualizer2") {
+            if (here !== "" && root.homeScreen(Visualizer2Service.screenName) !== here) {
+                Visualizer2Service.posX = -1
+                Visualizer2Service.posY = -1
+                Visualizer2Service.bandY = -1
+                Visualizer2Service.bandX = -1
+                Visualizer2Service.screenName = here
+            }
+            Visualizer2Service.setShown(true)
         } else if (id === "todo") {
             // One card, on one monitor: adding it on this monitor brings it here (and keeps the choice).
             if (here !== "" && DesktopMonitors.homeFor("todo") !== here) {
@@ -525,6 +539,8 @@ Singleton {
             NotesService.setShown(false)
         else if (id === "visualizer")
             VisualizerService.setShown(false)
+        else if (id === "visualizer2")
+            Visualizer2Service.setShown(false)
         else if (id.indexOf("image:") === 0)
             ImageService.remove(id.slice(6))
         else if (PluginService.isPluginId(id)) {
@@ -602,6 +618,8 @@ Singleton {
             TodoService.setPosition(at.x, at.y, ui)
         } else if (id === "visualizer") {
             VisualizerService.setPosition(at.x, at.y, here, ui)
+        } else if (id === "visualizer2") {
+            Visualizer2Service.setPosition(at.x, at.y, here, ui)
         } else if (PluginService.isPluginId(id)) {
             const st = PluginService.stateFor(id)
             if (st)
