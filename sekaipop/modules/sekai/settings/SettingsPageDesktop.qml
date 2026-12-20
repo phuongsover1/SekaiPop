@@ -405,6 +405,14 @@ SettingsPage {
         }
 
         SettingToggle {
+            icon: "radio_button_checked"
+            label: "Visualizer 2"
+            detail: "A second one with its own place and look (starts as the ring)"
+            checked: Visualizer2Service.shown
+            onToggled: Visualizer2Service.setShown(!Visualizer2Service.shown)
+        }
+
+        SettingToggle {
             icon: "image"
             label: "Custom images"
             detail: ImageService.count === 0 ? "None yet: add a frame below" : ImageService.count + (ImageService.count === 1 ? " frame" : " frames") + ", edit them in Edit Desktop"
@@ -531,6 +539,84 @@ SettingsPage {
             suffix: "x"
             value: VisualizerService.sensitivity
             onMoved: v => VisualizerService.setSensitivity(v)
+        }
+
+        SettingChoice {
+            label: "Visualizer 2 style"
+            sublabel: "Ring (round) or Square (cover in a rounded square), or a band"
+            current: Visualizer2Service.style
+            options: [
+                { id: "ring", label: "Ring", icon: "radio_button_unchecked" },
+                { id: "square", label: "Square", icon: "crop_square" },
+                { id: "bars", label: "Bars", icon: "equalizer" },
+                { id: "aurora", label: "Aurora", icon: "blur_on" },
+                { id: "dots", label: "Dots", icon: "more_horiz" },
+                { id: "mirror", label: "Mirror", icon: "vertical_align_center" },
+                { id: "tide", label: "Tide", icon: "waves" },
+                { id: "ribbons", label: "Ribbons", icon: "ssid_chart" },
+                { id: "scope", label: "Scope", icon: "monitor_heart" },
+                { id: "pulse", label: "Pulse", icon: "blur_on" }
+            ]
+            onPicked: id => Visualizer2Service.setStyle(id)
+        }
+
+        SettingChoice {
+            label: "Visualizer 2 colors"
+            current: String(Visualizer2Service.colorMode)
+            options: [
+                { id: "0", label: "Cover" },
+                { id: "1", label: "Sekai" },
+                { id: "2", label: "Theme" }
+            ]
+            onPicked: id => Visualizer2Service.setColorMode(Number(id))
+        }
+
+        SettingChoice {
+            label: "Visualizer 2 size"
+            current: String(Visualizer2Service.sizeIndex)
+            options: [
+                { id: "0", label: "Small" },
+                { id: "1", label: "Normal" },
+                { id: "2", label: "Big" },
+                { id: "3", label: "Huge" }
+            ]
+            onPicked: id => Visualizer2Service.setSize(Number(id))
+        }
+
+        SettingChoice {
+            label: "Visualizer 2 direction"
+            sublabel: "Bands only. Vertical goes up the right edge; drag it to the left in Edit Desktop"
+            current: Visualizer2Service.vertical ? "v" : "h"
+            options: [
+                { id: "h", label: "Horizontal", icon: "swap_horiz" },
+                { id: "v", label: "Vertical", icon: "swap_vert" }
+            ]
+            onPicked: id => Visualizer2Service.setVertical(id === "v")
+        }
+
+        SettingChoice {
+            label: "Visualizer 2 performance"
+            sublabel: "Lite for weak laptops"
+            current: String(Visualizer2Service.perf)
+            options: [
+                { id: "0", label: "Full" },
+                { id: "1", label: "Balanced" },
+                { id: "2", label: "Lite" }
+            ]
+            onPicked: id => Visualizer2Service.setPerf(Number(id))
+        }
+
+        SettingSlider {
+            width: page.halfWidth
+            icon: "equalizer"
+            label: "Visualizer 2 sensitivity"
+            from: 0.5
+            to: 2.5
+            step: 0.1
+            decimals: 1
+            suffix: "x"
+            value: Visualizer2Service.sensitivity
+            onMoved: v => Visualizer2Service.setSensitivity(v)
         }
 
         SettingToggle {
