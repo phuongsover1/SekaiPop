@@ -6,7 +6,22 @@ sync() {
 import json, sys
 d = json.load(sys.stdin)["outputs"]
 v = d.get("eDP-1") or next(iter(d.values()))
-print(v["entries"][v["pos"]]["path"])') || return
+e = v["entries"][v["pos"]]
+import os
+print(e["path"] or (os.path.expanduser("~/.local/share/Steam/steamapps/workshop/content/431960/") + e["we_id"] if e.get("we_id") else ""))') || return
+    # Wallpaper Engine scenes are a folder, not a file: use the preview picture named in project.json.
+    if [ -d "$img" ]; then
+        pv=$(python3 -c '
+import json, os, sys
+d = sys.argv[1]
+try:
+    p = json.load(open(os.path.join(d, "project.json"))).get("preview") or ""
+except Exception:
+    p = ""
+print(os.path.join(d, p) if p else "")' "$img")
+        [ -n "$pv" ] && [ -f "$pv" ] || pv=$(ls "$img"/preview.* 2>/dev/null | head -n 1)
+        img="$pv"
+    fi
     [ -n "$img" ] && [ -f "$img" ] || return
     [ "$img" = "$(cat "${XDG_RUNTIME_DIR:-/tmp}/skwd-sekaipop.last" 2>/dev/null)" ] && return
     printf '%s' "$img" > "${XDG_RUNTIME_DIR:-/tmp}/skwd-sekaipop.last"
