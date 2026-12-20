@@ -28,9 +28,19 @@ hl.window_rule({ match = { class = settings_apps }, center = true })
 -- Cửa sổ nhỏ: giữ kích thước riêng của app
 hl.window_rule({ match = { class = "^(galculator|blueman-adapters)$" }, float = true })
 hl.window_rule({ match = { class = "^(galculator|blueman-adapters)$" }, center = true })
--- Lọc theo title để không làm float luôn cửa sổ file của Thunar
-hl.window_rule({ match = { class = "^([Tt]hunar)$", title = "^(Thunar Preferences)$" }, float = true })
-hl.window_rule({ match = { class = "^([Tt]hunar)$", title = "^(Thunar Preferences)$" }, center = true })
+
+-- --- Thunar & mpv: float ở giữa màn hình ---
+local thunar = "^([Tt]hunar)$"
+hl.window_rule({ match = { class = thunar }, float = true })
+hl.window_rule({ match = { class = thunar }, size = { "(monitor_w*0.55)", "(monitor_h*0.65)" } })
+hl.window_rule({ match = { class = thunar }, center = true })
+-- Hộp thoại phụ của Thunar (Preferences, Properties, đổi tên...) nhỏ hơn
+hl.window_rule({ match = { class = thunar, title = "^(Thunar Preferences)$" }, size = { "(monitor_w*0.35)", "(monitor_h*0.55)" } })
+
+local mpv = "^(mpv)$"
+hl.window_rule({ match = { class = mpv }, float = true })
+hl.window_rule({ match = { class = mpv }, size = { "(monitor_w*0.60)", "(monitor_h*0.65)" } })
+hl.window_rule({ match = { class = mpv }, center = true })
 
 -- --- Cài gói: float to hơn để xem danh sách ---
 local package_apps = "^(cachyos-pi|com\\.shellyorg\\.shelly)$"
