@@ -1,14 +1,29 @@
 #!/bin/sh
 # Forward wallpapers applied with Skwd-wall to SekaiPop so its matugen theme follows.
-# Skwd-wall events carry no path, so read the current one from `skwd-helm history`.
-sync() {
-    img=$(skwd-helm history --json 2>/dev/null | python3 -c '
-import json, sys
-d = json.load(sys.stdin)["outputs"]
-v = d.get("eDP-1") or next(iter(d.values()))
-e = v["entries"][v["pos"]]
+# Skwd-wall's apply events carry no path and `skwd-helm history` is not always updated,
+# so read what the renderer (skwd-wall-vk / skwd-wall-still) is actually showing.
+current() {
+    python3 - <<'PY'
 import os
-print(e["path"] or (os.path.expanduser("~/.local/share/Steam/steamapps/workshop/content/431960/") + e["we_id"] if e.get("we_id") else ""))') || return
+best = None
+for pid in filter(str.isdigit, os.listdir("/proc")):
+    try:
+        comm = open(f"/proc/{pid}/comm").read().strip()
+        if comm not in ("skwd-wall-vk", "skwd-wall-still"):
+            continue
+        start = int(open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[19])
+        argv = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")
+        path = argv[2].decode(errors="replace") if len(argv) > 2 else ""
+    except Exception:
+        continue
+    if path and (best is None or start > best[0]):
+        best = (start, path)
+print(best[1] if best else "")
+PY
+}
+sync() {
+    sleep 2   # the renderer starts a moment after the event
+    img=$(current)
     # Wallpaper Engine scenes are a folder, not a file: use the preview picture named in project.json.
     if [ -d "$img" ]; then
         pv=$(python3 -c '
