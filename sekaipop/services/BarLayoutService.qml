@@ -54,6 +54,7 @@ Singleton {
         { id: "updates", label: "Updates", icon: "system_update_alt" },
         { id: "utilButtons", label: "Utility keys", icon: "construction" },
         { id: "resources", label: "CPU & RAM", icon: "memory" },
+        { id: "temps", label: "CPU & GPU temperature", icon: "thermostat" },
         { id: "status", label: "Wi-Fi, Bluetooth & sound", icon: "wifi" },
         { id: "battery", label: "Battery", icon: "battery_android_full" },
         { id: "keyboardLayout", label: "Keyboard layout", icon: "keyboard_alt" },
@@ -122,7 +123,7 @@ Singleton {
     readonly property var defaults: ({
         left: ["activeWindow", "media", "tray"],
         center: ["status", "weather", "workspaces", "clock", "date"],
-        right: ["utilButtons", "resources", "battery", "keyboardLayout", "privacy", "discord", "updates",
+        right: ["utilButtons", "resources", "temps", "battery", "keyboardLayout", "privacy", "discord", "updates",
                 "notifications"]
     })
 

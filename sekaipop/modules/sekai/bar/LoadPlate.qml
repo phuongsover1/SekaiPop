@@ -17,6 +17,10 @@ SekaiPlate {
     property string label: ""
     property string glyph: ""
     property real pct: 0
+    // Not a percentage (the temperature card): the unit after the numerals, and
+    // `valueText` to show instead of the number ("--" when there is no sensor).
+    property string unit: "%"
+    property string valueText: ""
     // The ink for the icon and the name: dark, white on the red plate.
     property color ink: mt.colBorder
 
@@ -55,7 +59,7 @@ SekaiPlate {
         id: num
         x: 6
         y: 28
-        text: String(Math.round(plate.pct))
+        text: plate.valueText !== "" ? plate.valueText : String(Math.round(plate.pct))
         pixelSize: 44
         fillColor: plate.numberFill
         ringColor: plate.numberRing
@@ -65,7 +69,8 @@ SekaiPlate {
     StickerText {
         x: num.x + num.width - 6
         y: 48
-        text: "%"
+        visible: plate.valueText === ""
+        text: plate.unit
         pixelSize: 18
         fillColor: plate.numberFill
         ringColor: plate.numberRing

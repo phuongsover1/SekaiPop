@@ -22,6 +22,7 @@ SettingsPage {
         { key: "bar.date", icon: "calendar_month", label: "Date" },
         { key: "bar.clock", icon: "schedule", label: "Clock" },
         { key: "bar.resources", icon: "memory", label: "CPU & RAM" },
+        { key: "bar.temps", icon: "thermostat", label: "CPU & GPU temperature" },
         { key: "bar.status", icon: "wifi", label: "Wi-Fi, Bluetooth & sound icons" },
         { key: "bar.battery", icon: "battery_android_full", label: "Battery" },
         { key: "bar.keyboardLayout", icon: "keyboard_alt", label: "Keyboard layout" },

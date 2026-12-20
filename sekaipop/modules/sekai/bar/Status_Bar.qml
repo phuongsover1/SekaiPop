@@ -177,6 +177,7 @@ Item {
     // Same idea for the battery / resource popups (see Bar.qml).
     readonly property Item batteryToggle: batteryIndicator
     readonly property Item resourceToggle: resourceIndicator
+    readonly property Item tempToggle: tempIndicator
     readonly property Item dateToggle: dateIndicator
     readonly property Item weatherToggle: weatherIndicator
     readonly property Item mediaToggle: media
@@ -211,7 +212,7 @@ Item {
     property var layout: ({
         left: ["activeWindow", "media", "tray"],
         center: ["status", "weather", "workspaces", "clock", "date"],
-        right: ["utilButtons", "resources", "battery", "keyboardLayout", "privacy", "discord", "updates",
+        right: ["utilButtons", "resources", "temps", "battery", "keyboardLayout", "privacy", "discord", "updates",
                 "notifications"]
     })
 
@@ -285,6 +286,10 @@ Item {
     // CPU/RAM, fed by ResourceSource.qml via Bar.qml.
     property real cpuPercent: 0
     property real memPercent: 0
+
+    // CPU/GPU temperature (°C, -1 = no sensor), fed by TempSource.qml via Bar.qml.
+    property int cpuTemp: -1
+    property int gpuTemp: -1
 
     // Battery, fed by BatterySource.qml via Bar.qml. batteryAvailable
     // is false on a desktop — BatteryIndicator then takes up no space.
@@ -410,6 +415,7 @@ Item {
         case "updates": return [updatesBadge]
         case "utilButtons": return [utilKeys]
         case "resources": return [resourceIndicator]
+        case "temps": return [tempIndicator]
         case "status": return [statusPill]
         case "battery": return [batteryIndicator]
         case "keyboardLayout": return [kbLayoutIndicator]
@@ -463,6 +469,7 @@ Item {
     signal trayItemScrolled(var item, real delta, bool horizontal)
     // New bar widgets.
     signal resourcesClicked()
+    signal tempsClicked()
     signal batteryClicked()
     signal utilClicked()
     signal statusClicked()
@@ -962,6 +969,21 @@ Item {
             memPercent: status_Bar.memPercent
             barPosition: status_Bar.barPosition
             onClicked: status_Bar.resourcesClicked()
+        }
+
+        TempIndicator {
+            id: tempIndicator
+            parent: status_Bar.zoneItem("temps")
+            Layout.row: status_Bar.vertical ? status_Bar.slotOf("temps") : 0
+            Layout.column: status_Bar.vertical ? 0 : status_Bar.slotOf("temps")
+            visible: !status_Bar.tighterV && status_Bar.shows("temps") && (hasCpu || hasGpu)
+            vertical: status_Bar.vertical
+            Layout.alignment: status_Bar.crossAlign
+            transform: Translate { y: status_Bar.liftY }
+            cpuTemp: status_Bar.cpuTemp
+            gpuTemp: status_Bar.gpuTemp
+            barPosition: status_Bar.barPosition
+            onClicked: status_Bar.tempsClicked()
         }
 
         // Wi-Fi / Bluetooth / speaker, icons only; the details are in the hover

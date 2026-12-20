@@ -41,6 +41,7 @@ Singleton {
         "bar.activeWindow": true,
         "bar.media": true,
         "bar.utilButtons": true,
+        "bar.temps": false,             // CPU & GPU temperature pill: off in the default bar
         "bar.resources": false,         // CPU & RAM pill: off in the default bar (switch it on here)
         "bar.battery": true,
         "bar.keyboardLayout": true,
@@ -350,6 +351,7 @@ Singleton {
             media: root.flag("bar.media"),
             utilButtons: root.flag("bar.utilButtons") && anyKey,
             resources: root.flag("bar.resources"),
+            temps: root.flag("bar.temps"),
             battery: root.flag("bar.battery"),
             keyboardLayout: root.flag("bar.keyboardLayout"),
             notifications: root.flag("bar.notifications"),

@@ -199,7 +199,7 @@ PanelWindow {
     readonly property bool autoHide: SettingsService.get("bar.hideMode") === "auto"
     property bool hoverWin: false
     readonly property bool popupOpen: win.trayOpen || trayPopups.showing || win.batteryPopupOpen
-        || win.utilPopupOpen || win.resourcePopupOpen || win.calendarPopupOpen || win.weatherPopupOpen
+        || win.utilPopupOpen || win.resourcePopupOpen || win.tempPopupOpen || win.calendarPopupOpen || win.weatherPopupOpen
         || win.mediaPopupOpen || win.eqPopupOpen || win.discordPopupOpen || win.pluginPopup !== ""
     readonly property bool revealed: !win.autoHide || win.editing || win.hoverWin || win.popupOpen
         || hideGrace.running || peekHold.running
@@ -253,6 +253,7 @@ PanelWindow {
                 win.batteryPopupOpen = false
                 win.utilPopupOpen = false
                 win.resourcePopupOpen = false
+                win.tempPopupOpen = false
                 win.calendarPopupOpen = false
                 win.weatherPopupOpen = false
                 win.mediaPopupOpen = false
@@ -272,6 +273,7 @@ PanelWindow {
                 win.batteryPopupOpen = false
                 win.utilPopupOpen = false
                 win.resourcePopupOpen = false
+                win.tempPopupOpen = false
                 win.calendarPopupOpen = false
                 win.weatherPopupOpen = false
                 win.mediaPopupOpen = false
@@ -346,6 +348,11 @@ PanelWindow {
         wanted: statusBar.shows("resources") || win.resourcePopupOpen
     }
 
+    TempSource {
+        id: tempSource
+        wanted: statusBar.shows("temps") || win.tempPopupOpen
+    }
+
     // The status pill's Wi-Fi / Bluetooth look (StatusIconsService) runs only while some bar
     // shows the pill: it is one look for the whole shell, so each bar adds itself to a count
     // while its pill is on. `counted` makes adding and removing safe in any order of signals
@@ -388,6 +395,7 @@ PanelWindow {
     // the other so they don't stack.
     property bool batteryPopupOpen: false
     property bool resourcePopupOpen: false
+    property bool tempPopupOpen: false
     property bool calendarPopupOpen: false
     property bool weatherPopupOpen: false
     property bool mediaPopupOpen: false
@@ -415,6 +423,7 @@ PanelWindow {
         batteryPopupOpen = false
         utilPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         calendarPopupOpen = false
         weatherPopupOpen = false
         pluginPopup = opening ? key : ""
@@ -449,6 +458,7 @@ PanelWindow {
         batteryPopupOpen = false
         utilPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         calendarPopupOpen = false
         weatherPopupOpen = false
         discordPopupOpen = false
@@ -462,6 +472,7 @@ PanelWindow {
         batteryPopupOpen = false
         utilPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         calendarPopupOpen = false
         weatherPopupOpen = false
         discordPopupOpen = false
@@ -498,6 +509,7 @@ PanelWindow {
         batteryPopupOpen = false
         utilPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         calendarPopupOpen = false
         weatherPopupOpen = false
         pluginPopup = ""
@@ -518,6 +530,7 @@ PanelWindow {
         mediaPopupOpen = false
         discordPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         calendarPopupOpen = false
         weatherPopupOpen = false
         utilPopupOpen = false
@@ -533,7 +546,20 @@ PanelWindow {
         calendarPopupOpen = false
         weatherPopupOpen = false
         pluginPopup = ""
+        tempPopupOpen = false
         resourcePopupOpen = !resourcePopupOpen
+    }
+    function toggleTempPopup() {
+        eqPopupOpen = false
+        mediaPopupOpen = false
+        discordPopupOpen = false
+        batteryPopupOpen = false
+        utilPopupOpen = false
+        calendarPopupOpen = false
+        weatherPopupOpen = false
+        resourcePopupOpen = false
+        pluginPopup = ""
+        tempPopupOpen = !tempPopupOpen
     }
     function toggleCalendarPopup() {
         eqPopupOpen = false
@@ -542,6 +568,7 @@ PanelWindow {
         batteryPopupOpen = false
         utilPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         weatherPopupOpen = false
         pluginPopup = ""
         calendarPopupOpen = !calendarPopupOpen
@@ -553,6 +580,7 @@ PanelWindow {
         batteryPopupOpen = false
         utilPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         calendarPopupOpen = false
         pluginPopup = ""
         weatherPopupOpen = !weatherPopupOpen
@@ -564,6 +592,7 @@ PanelWindow {
         discordPopupOpen = false
         batteryPopupOpen = false
         resourcePopupOpen = false
+        tempPopupOpen = false
         calendarPopupOpen = false
         weatherPopupOpen = false
         pluginPopup = ""
@@ -806,6 +835,26 @@ PanelWindow {
         }
     }
 
+    LazyLoader {
+        id: tempPopupLazy
+        property bool want: win.tempPopupOpen
+        property bool seen: false
+        onWantChanged: if (want) seen = true
+        active: seen
+
+        TempPopup {
+            property bool ready: false
+            Component.onCompleted: Qt.callLater(() => ready = true)
+            open: tempPopupLazy.want && ready
+            parentWindow: win
+            anchorItem: statusBar.tempToggle
+            onCloseRequested: win.tempPopupOpen = false
+
+            cpuTemp: tempSource.cpuTemp
+            gpuTemp: tempSource.gpuTemp
+        }
+    }
+
     // This monitor's own workspace, falling back to the focused one
     readonly property var monitor: Hyprland.monitorFor(screen)
     readonly property int activeWorkspace: NiriWorkspaces.running ? NiriWorkspaces.activeOn(screen?.name ?? "") : monitor?.activeWorkspace?.id ?? Hyprland.focusedWorkspace?.id ?? 1
@@ -1028,6 +1077,9 @@ PanelWindow {
                 cpuPercent: resourceSource.cpuPercent
                 memPercent: resourceSource.memPercent
                 onResourcesClicked: win.toggleResourcePopup()
+                onTempsClicked: win.toggleTempPopup()
+                cpuTemp: tempSource.cpuTemp
+                gpuTemp: tempSource.gpuTemp
 
                 // "--" until the first fetch lands (or if curl/the network
                 // isn't available) rather than showing a blank pill.
