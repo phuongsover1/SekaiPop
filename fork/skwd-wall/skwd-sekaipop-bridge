@@ -1,47 +1,48 @@
 #!/bin/sh
 # Forward wallpapers applied with Skwd-wall to SekaiPop so its matugen theme follows.
-# Skwd-wall's apply events carry no path and `skwd-helm history` is not always updated,
-# so read what the renderer (skwd-wall-vk / skwd-wall-still) is actually showing.
-current() {
-    python3 - <<'PY'
-import os
-best = None
-for pid in filter(str.isdigit, os.listdir("/proc")):
-    try:
-        comm = open(f"/proc/{pid}/comm").read().strip()
-        if comm not in ("skwd-wall-vk", "skwd-wall-still"):
-            continue
-        start = int(open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[19])
-        argv = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")
-        path = argv[2].decode(errors="replace") if len(argv) > 2 else ""
-    except Exception:
-        continue
-    if path and (best is None or start > best[0]):
-        best = (start, path)
-print(best[1] if best else "")
-PY
-}
-sync() {
-    sleep 2   # the renderer starts a moment after the event
-    img=$(current)
-    # Wallpaper Engine scenes are a folder, not a file: use the preview picture named in project.json.
-    if [ -d "$img" ]; then
-        pv=$(python3 -c '
+# Skwd-wall announces every change with a `skwd.wall.applied` event: static and video wallpapers
+# carry their `path`, Wallpaper Engine scenes carry a `we_id`. (Reading the renderer process or
+# `skwd-helm history` is not reliable: scene to scene swaps reuse the running renderer.)
+WS="${SKWD_WORKSHOP_DIR:-$HOME/.local/share/Steam/steamapps/workshop/content/431960}"
+THUMBS="${XDG_CACHE_HOME:-$HOME/.cache}/skwd-wall-v2/we-thumbs"
+last="${XDG_RUNTIME_DIR:-/tmp}/skwd-sekaipop.last"
+
+# stdin: one event line. stdout: the picture whose colours SekaiPop should follow, or nothing.
+picture() {
+    python3 -c '
 import json, os, sys
-d = sys.argv[1]
+ws, thumbs = sys.argv[1], sys.argv[2]
 try:
-    p = json.load(open(os.path.join(d, "project.json"))).get("preview") or ""
+    d = json.loads(sys.stdin.readline())
 except Exception:
-    p = ""
-print(os.path.join(d, p) if p else "")' "$img")
-        [ -n "$pv" ] && [ -f "$pv" ] || pv=$(ls "$img"/preview.* 2>/dev/null | head -n 1)
-        img="$pv"
-    fi
-    [ -n "$img" ] && [ -f "$img" ] || return
-    [ "$img" = "$(cat "${XDG_RUNTIME_DIR:-/tmp}/skwd-sekaipop.last" 2>/dev/null)" ] && return
-    printf '%s' "$img" > "${XDG_RUNTIME_DIR:-/tmp}/skwd-sekaipop.last"
-    qs -c sekaipop ipc call wallpaper set "$img"
+    sys.exit(0)
+if d.get("event") != "skwd.wall.applied":
+    sys.exit(0)
+d = d.get("data", {})
+if d.get("path"):
+    print(d["path"])
+elif d.get("we_id"):
+    folder = os.path.join(ws, str(d["we_id"]))
+    thumb = os.path.join(thumbs, str(d["we_id"]) + ".webp")
+    if os.path.isfile(thumb):          # a rendered frame: closer to the screen than the Workshop cover
+        print(thumb)
+    else:
+        try:
+            p = json.load(open(os.path.join(folder, "project.json"))).get("preview") or ""
+        except Exception:
+            p = ""
+        for c in ([os.path.join(folder, p)] if p else []) + [os.path.join(folder, "preview.jpg"), os.path.join(folder, "preview.gif")]:
+            if os.path.isfile(c):
+                print(c)
+                break
+' "$WS" "$THUMBS"
 }
+
 skwd-helm watch | while read -r line; do
-    case "$line" in *skwd.wall.apply_result*'"ok":true'*) sync ;; esac
+    case "$line" in *skwd.wall.applied*) ;; *) continue ;; esac
+    img=$(printf '%s\n' "$line" | picture)
+    [ -n "$img" ] && [ -f "$img" ] || continue
+    printf '%s' "$img" > "$last"
+    echo "bridge: sending $(basename "$img")" >&2
+    qs -c sekaipop ipc call wallpaper set "$img"
 done
