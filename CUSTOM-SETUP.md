@@ -13,6 +13,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Theme **fcitx5** đổi màu theo wallpaper (xem bước 5).
 - Nút **power profile** trên bar: chuột trái chuyển tiến, **chuột phải chuyển lùi**.
 - Settings > Desktop có mục **Spotify theme**: chọn theme cho app Spotify (qua Spicetify, xem bước 5c).
+- **fcitx5 gõ được trong Spotify** nhờ file `spotify-flags.conf` ở thư mục ngoài cùng của fork (xem bước 5d).
 - **Skwd-wall** (`Super + W`) chọn wallpaper/video, SekaiPop chỉ lấy màu Matugen từ đó (xem bước 5b).
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
@@ -117,6 +118,16 @@ paru -S spicetify-cli
 Spicetify phải ghi được vào thư mục của Spotify. Nếu trang Settings báo không ghi được, chạy đúng lệnh `sudo chmod a+wr -R <thư mục Spotify>` mà nó hiện (shell không tự xin quyền root).
 
 Chạy từ dòng lệnh: `qs -c sekaipop ipc call spotifytheme status` (hoặc `set <theme> [scheme]`, `revert` để trả Spotify về như ban đầu).
+
+## 5d. fcitx5 trong Spotify
+
+Bỏ qua nếu không dùng fcitx5 hay Spotify. Mặc định Spotify chạy qua XWayland nên không nhận fcitx5 (chỉ có `XMODIFIERS` và `QT_IM_MODULES` trong Hyprland là chưa đủ). File `spotify-flags.conf` ở thư mục ngoài cùng của fork cho Spotify chạy native Wayland với text-input-v3:
+
+```sh
+cp ~/SekaiPop-fork/spotify-flags.conf ~/.config/spotify-flags.conf
+```
+
+File này do script `/usr/bin/spotify` (gói AUR `spotify`) đọc, mỗi dòng là một flag; chạy thẳng `/opt/spotify/spotify` thì không có tác dụng. Tắt hẳn Spotify (`pkill spotify`) rồi mở lại để nạp flags. Nếu Spotify lỗi với flags này, xoá file đi, rồi thử đặt `GTK_IM_MODULE=fcitx` cho bản XWayland.
 
 ## 6. Tự động gộp update của SekaiPop gốc vào fork
 
