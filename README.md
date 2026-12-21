@@ -279,6 +279,8 @@ The hook is the only stored opt-in. Status is derived: `off` means no hook, `pen
 
 The installer never sends Kitty mutation IPC to a possibly old shell or one with a different environment. It reports hook setup separately from colour application: start/restart SekaiPop with the same `KITTY_CONFIG_DIRECTORY` (and XDG configuration paths) to supply the palette. A custom `KITTY_CONFIG_DIRECTORY` must be absolute; `~/` uses that process's home directory. Visible SekaiPop instances targeting that directory are checked read-only with `qs list` and the `kittyProtocol` IPC method. Stop or restart an old runtime before mutations; updating its files alone does not update its in-memory service. Independent writers and shells in other runtime namespaces must be stopped manually. `--hypr skip` does not write Hyprland configuration or force a shell restart. Restore requires the helper shipped alongside the current installer, never an unknown installed version. `--dry-run` previews without changing files.
 
+**Tip: padding.** SekaiPop only manages Kitty colours. To add breathing room between the window edge and the text, add `window_padding_width 10` (pixels; `8 12` sets vertical and horizontal separately) to your own `kitty.conf`. Kitty reloads it on `SIGUSR1` or with `ctrl+shift+f5`.
+
 ### Your own changes
 
 Edit the files in `~/.config/hypr/custom/` (`keybinds.lua`, `rules.lua`, `variables.lua`, `env.lua`, `execs.lua`, `general.lua`). They load after the defaults and are never overwritten. Give a keybind a description like `"Apps: My thing"` and the cheatsheet lists it.
