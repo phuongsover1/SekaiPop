@@ -1,0 +1,40 @@
+# Mic chỉ giữ giọng nói: mic_clean (khử vọng) -> RNNoise + ngắt khi không có giọng nói
+context.modules = [
+  { name = libpipewire-module-filter-chain
+    args = {
+      node.description = "Mic (chỉ giọng nói)"
+      media.name = "Mic (chỉ giọng nói)"
+      filter.graph = {
+        nodes = [
+          { type = ladspa
+            name = rnnoise
+            plugin = "@RNNOISE@"
+            label = noise_suppressor_mono
+            control = {
+              # Tăng = lọc gắt hơn, giảm nếu bị mất chữ
+              "VAD Threshold (%)" = 60
+              "VAD Grace Period (ms)" = 300
+              "Retroactive VAD Grace (ms)" = 0
+            }
+          }
+        ]
+      }
+      capture.props = {
+        node.name = "capture.mic_voice"
+        media.class = "Stream/Input/Audio/Internal"
+        target.object = "mic_clean"
+        node.dont-fallback = true
+        node.linger = true
+        node.passive = true
+        audio.rate = 48000
+        audio.position = [ MONO ]
+      }
+      playback.props = {
+        node.name = "mic_voice"
+        media.class = Audio/Source
+        audio.rate = 48000
+        audio.position = [ MONO ]
+      }
+    }
+  }
+]

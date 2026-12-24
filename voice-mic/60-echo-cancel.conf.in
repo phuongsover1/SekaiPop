@@ -1,0 +1,32 @@
+# Mic khử vọng + lọc ồn (WebRTC). Tham chiếu lấy từ loa/tai nghe mặc định.
+context.modules = [
+  { name = libpipewire-module-echo-cancel
+    args = {
+      library.name = aec/libspa-aec-webrtc
+      monitor.mode = true
+      audio.rate = 48000
+      audio.channels = 2
+      audio.position = [ FL FR ]
+      aec.args = {
+        webrtc.echo_cancellation = true
+        webrtc.noise_suppression = true
+        webrtc.high_pass_filter = true
+        webrtc.gain_control = false
+      }
+      capture.props = {
+        node.name = "capture.mic_clean"
+        media.class = "Stream/Input/Audio/Internal"
+        node.passive = true
+        target.object = "@MIC@"
+      }
+      source.props = {
+        node.name = "mic_clean"
+        node.description = "Mic (khử vọng + lọc ồn)"
+      }
+      sink.props = {
+        node.name = "monitor.mic_clean"
+        node.passive = true
+      }
+    }
+  }
+]

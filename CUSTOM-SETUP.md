@@ -16,6 +16,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - **fcitx5 gõ được trong Spotify** nhờ file `spotify-flags.conf` ở thư mục ngoài cùng của fork (xem bước 5d).
 - **Skwd-wall** (`Super + W`) chọn wallpaper/video, SekaiPop chỉ lấy màu Matugen từ đó (xem bước 5b).
 - **Nút PredatorSense** (laptop Acer Predator) mở app Predator Linux. App nằm ở repo riêng [predator-linux](https://github.com/phuongsover1/predator-linux) (xem bước 5e); chưa cài app thì phím này không được gán.
+- **Mic chỉ thu giọng nói** (khử vọng loa, lọc tạp âm) nằm ở thư mục `voice-mic/` ngoài cùng của fork (xem bước 5f).
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 
@@ -144,6 +145,17 @@ cd ~/predator-linux
 `setup.sh` sẽ hỏi có cài driver Linuwu-Sense không (cần cho đèn RGB); cài driver xong phải khởi động lại máy.
 
 Nút PredatorSense được gán sẵn trong `hypr/custom/keybinds.lua` nhưng chỉ khi đã có app, nên cài xong chạy `hyprctl reload`. Máy đã có `~/.config/hypr/custom/` thì file cũ được giữ, hãy chép đoạn phím này sang.
+
+## 5f. Mic chỉ thu giọng nói
+
+Bỏ qua nếu mic không bị rè, vọng hay lẫn tạp âm.
+
+```sh
+cd ~/SekaiPop-fork/voice-mic
+./setup.sh
+```
+
+Chỉnh âm lượng, độ lọc và cách gỡ: xem [voice-mic/README.md](voice-mic/README.md).
 
 ## 6. Tự động gộp update của SekaiPop gốc vào fork
 
