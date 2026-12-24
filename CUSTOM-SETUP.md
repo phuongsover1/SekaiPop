@@ -15,7 +15,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Settings > Desktop có mục **Spotify theme**: chọn theme cho app Spotify (qua Spicetify, xem bước 5c).
 - **fcitx5 gõ được trong Spotify** nhờ file `spotify-flags.conf` ở thư mục ngoài cùng của fork (xem bước 5d).
 - **Skwd-wall** (`Super + W`) chọn wallpaper/video, SekaiPop chỉ lấy màu Matugen từ đó (xem bước 5b).
-- **Nút PredatorSense** (laptop Acer Predator) mở app Predator Linux. Chỉ có tác dụng khi máy có `/usr/local/bin/predator-linux`; app không nằm trong fork.
+- **Nút PredatorSense** (laptop Acer Predator) mở app Predator Linux. App nằm ở repo riêng [predator-linux](https://github.com/phuongsover1/predator-linux) (xem bước 5e); chưa cài app thì phím này không được gán.
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 
@@ -129,6 +129,21 @@ cp ~/SekaiPop-fork/spotify-flags.conf ~/.config/spotify-flags.conf
 ```
 
 File này do script `/usr/bin/spotify` (gói AUR `spotify`) đọc, mỗi dòng là một flag; chạy thẳng `/opt/spotify/spotify` thì không có tác dụng. Tắt hẳn Spotify (`pkill spotify`) rồi mở lại để nạp flags. Nếu Spotify lỗi với flags này, xoá file đi, rồi thử đặt `GTK_IM_MODULE=fcitx` cho bản XWayland.
+
+## 5e. Predator Linux (quạt, chế độ, đèn phím, pin)
+
+Bỏ qua nếu không phải laptop Acer Predator. App nằm ở repo riêng: https://github.com/phuongsover1/predator-linux (repo private, cần đăng nhập đúng tài khoản GitHub).
+
+```sh
+gh auth login
+gh repo clone phuongsover1/predator-linux ~/predator-linux
+cd ~/predator-linux
+./setup.sh
+```
+
+`setup.sh` sẽ hỏi có cài driver Linuwu-Sense không (cần cho đèn RGB); cài driver xong phải khởi động lại máy.
+
+Nút PredatorSense được gán sẵn trong `hypr/custom/keybinds.lua` nhưng chỉ khi đã có app, nên cài xong chạy `hyprctl reload`. Máy đã có `~/.config/hypr/custom/` thì file cũ được giữ, hãy chép đoạn phím này sang.
 
 ## 6. Tự động gộp update của SekaiPop gốc vào fork
 
