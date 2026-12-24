@@ -17,6 +17,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - **Skwd-wall** (`Super + W`) chọn wallpaper/video, SekaiPop chỉ lấy màu Matugen từ đó (xem bước 5b).
 - **Nút PredatorSense** (laptop Acer Predator) mở app Predator Linux. App nằm ở repo riêng [predator-linux](https://github.com/phuongsover1/predator-linux) (xem bước 5e); chưa cài app thì phím này không được gán.
 - **Mic chỉ thu giọng nói** (khử vọng loa, lọc tạp âm) nằm ở thư mục `voice-mic/` ngoài cùng của fork (xem bước 5f).
+- **Hẹn tắt máy** bằng `Super + Shift + End` hoặc lệnh `tatmay`, không bị lỡ vì máy tự ngủ trước (xem bước 5g).
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 
@@ -156,6 +157,20 @@ cd ~/SekaiPop-fork/voice-mic
 ```
 
 Chỉnh âm lượng, độ lọc và cách gỡ: xem [voice-mic/README.md](voice-mic/README.md).
+
+## 5g. Hẹn tắt máy
+
+`shutdown +60` sẽ bị lỡ nếu máy tự ngủ trước giờ hẹn. `tatmay` chặn tự ngủ trong lúc chờ rồi mới tắt.
+
+```sh
+install -Dm755 ~/SekaiPop-fork/fork/tatmay/tatmay ~/.local/bin/tatmay
+hyprctl reload
+```
+
+- `Super + Shift + End`: hẹn tắt sau 60 phút, bấm lần nữa để hủy. Phím này có trong cheatsheet (`Super + /`), mục Session.
+- `tatmay 30`: hẹn 30 phút. `tatmay huy`: hủy.
+
+Phím chỉ được gán khi đã cài lệnh. Máy đã có `~/.config/hypr/custom/` thì file cũ được giữ, hãy chép đoạn phím này sang.
 
 ## 6. Tự động gộp update của SekaiPop gốc vào fork
 

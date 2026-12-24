@@ -1,0 +1,35 @@
+#!/bin/bash
+# Hẹn tắt máy và chặn máy tự ngủ trong lúc chờ (shutdown +60 bị lỡ nếu máy ngủ trước giờ hẹn).
+#   tatmay [phút]   hẹn tắt, mặc định 60 phút (hẹn lại thì thay giờ cũ)
+#   tatmay huy      hủy
+#   tatmay phim     dành cho phím tắt: chưa hẹn thì hẹn 60 phút, đang hẹn thì hủy
+unit=tatmay
+note() { echo "$2"; notify-send -a "Hẹn tắt máy" -i system-shutdown "$1" "$2" 2>/dev/null; }
+active() { systemctl --user is-active -q "$unit"; }
+cancel() { systemctl --user stop "$unit"; }
+
+case "${1:-60}" in
+    huy)
+        if active; then cancel; note "Đã hủy" "Máy sẽ không tự tắt nữa."; else echo "Chưa hẹn tắt máy."; fi
+        exit ;;
+    phim)
+        if active; then exec "$0" huy; fi
+        minutes=60 ;;
+    *)
+        minutes=${1:-60}
+        if ! [[ $minutes =~ ^[1-9][0-9]{0,3}$ ]]; then echo "Dùng: tatmay [phút] | tatmay huy" >&2; exit 2; fi ;;
+esac
+
+active && cancel
+total=$((minutes * 60))
+warn=$((total > 300 ? 300 : 30))   # báo trước 5 phút, hẹn ngắn thì 30 giây
+if ! systemd-run --user --quiet --collect --unit="$unit" \
+    systemd-inhibit --what=sleep --who="Hẹn tắt máy" --why="Máy sẽ tắt sau $minutes phút" \
+    bash -c 'sleep "$1"
+        notify-send -u critical -a "Hẹn tắt máy" -i system-shutdown "Sắp tắt máy" "Còn $2 giây. Chạy: tatmay huy để hủy."
+        sleep "$2"
+        systemctl poweroff' _ $((total - warn)) "$warn"; then
+    note "Không hẹn được" "Máy sẽ KHÔNG tự tắt."
+    exit 1
+fi
+note "Đã hẹn tắt máy" "Tắt lúc $(date -d "+$minutes min" +%H:%M). Hủy: Super+Shift+End hoặc tatmay huy."

@@ -13,3 +13,9 @@ hl.bind("SUPER + W", hl.dsp.exec_cmd("skwd-wall-v2"), { description = "Apps: Skw
 if is_file_exists("/usr/local/bin/predator-linux") then
     hl.bind("XF86Launch1", hl.dsp.exec_cmd("/usr/local/bin/predator-linux"), { description = "Apps: Predator Linux" })
 end
+
+-- Timed power-off that also keeps the PC from sleeping first; only bound when fork/tatmay is installed
+local tatmay = os.getenv("HOME") .. "/.local/bin/tatmay"
+if is_file_exists(tatmay) then
+    hl.bind("SUPER + SHIFT + End", hl.dsp.exec_cmd(tatmay .. " phim"), { description = "Session: Power off in 60 min (again to cancel)" })
+end
