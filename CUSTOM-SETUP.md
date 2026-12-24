@@ -15,6 +15,7 @@ Fork này khác SekaiPop gốc ở các điểm:
 - Settings > Desktop có mục **Spotify theme**: chọn theme cho app Spotify (qua Spicetify, xem bước 5c).
 - **fcitx5 gõ được trong Spotify** nhờ file `spotify-flags.conf` ở thư mục ngoài cùng của fork (xem bước 5d).
 - **Skwd-wall** (`Super + W`) chọn wallpaper/video, SekaiPop chỉ lấy màu Matugen từ đó (xem bước 5b).
+- **Nút PredatorSense** (laptop Acer Predator) mở app Predator Linux. Chỉ có tác dụng khi máy có `/usr/local/bin/predator-linux`; app không nằm trong fork.
 
 Cần máy Arch / CachyOS / EndeavourOS. Các lệnh dưới đây chạy được cả trong fish lẫn bash.
 

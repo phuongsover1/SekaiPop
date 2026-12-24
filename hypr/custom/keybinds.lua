@@ -8,3 +8,8 @@ hl.bind("SUPER + F2", hl.dsp.workspace.toggle_special("anki_space"), { descripti
 -- Skwd-wall (replaces the default SUPER + W browser bind while testing)
 pcall(hl.unbind, "SUPER + W")
 hl.bind("SUPER + W", hl.dsp.exec_cmd("skwd-wall-v2"), { description = "Apps: Skwd-wall" })
+
+-- PredatorSense key on Acer Predator laptops; only bound when the Predator Linux app is installed
+if is_file_exists("/usr/local/bin/predator-linux") then
+    hl.bind("XF86Launch1", hl.dsp.exec_cmd("/usr/local/bin/predator-linux"), { description = "Apps: Predator Linux" })
+end
